@@ -9,7 +9,7 @@ Wolfgang Ehlers
 Contents
 
 This repository contains the source code of the FE solver PANDAS, which is structured as follows:
-´´
+`
 OpenPANDAS/
 └── src/
     ├── app/
@@ -29,7 +29,7 @@ OpenPANDAS/
     ├── phy2/
     ├── phy3/
     └── tools/
- ´´   
+ `
 
 As is shown in the directory structure, the code is organised in a modular way, separating the solver functionalities in lib, the (porous-media) physics implementations in phy2 and phy3 (2D and 3D, respectively), and the specific applications in app/apps/.
 
