@@ -1,0 +1,332 @@
+#!/usr/bin/python
+# --- getTecData --------------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# Auslesen von Daten(-saetzen) aus tecplot-Datei(en) und bei Parameter
+# FILENAME=all Datei 'out.txt' mit Ausgabe erstellen. GNUzip (".gz")
+# komprimierte tecplot-Dateien werden unterstuetzt.
+#
+# -----------------------------------------------------------------------------
+# Kommandozeilenparameter:
+# ========================
+# FILENAME
+#   Dateiname der einzulesenden tecplot-Datei
+# all
+#   Aktuelles Verzeichnis wird nach allen tecplot-Dateien durchsucht (*.dat)
+#   und bei NICHT-Angabe der STRESS-Option wird alles in 'out.txt' geschrieben.
+#
+# -----------------------------------------------------------------------------
+# Optionen:
+# =========
+# STRESS - (Default = all)
+#   welche Variable soll ausgelesen werden
+#
+# NODE   - (Default = 1)
+#   welche Knotennummer soll ausgelesen werden
+#
+# -----------------------------------------------------------------------------
+# Beispiele:
+# ==========
+#./getTecData tecplot_XX.dat <Knotennummer>
+# Alle Freiheitsgrade, des in der Datei "tecplot_XX.dat" gespeicherten
+# Zeitschritts, am Knoten mit der Nummer <Knotennummer>, werden auf dem
+# Bildschirm ausgegeben.
+#
+#./getTecData all <Stress> <Knotennummer>
+# Der zeitliche Verlauf des als <Stress> bezeichneten Freiheitsgrads, des
+# Knotens mit der Nummer <Knotennummer>, aller im aktuellen Verzeichnis
+# befindlichen tecplot-Dateien (*.dat), wird auf dem Bildschirm ausgegeben.
+#
+# ./getTecData all <Knotennummer>
+# Der zeitliche Verlauf aller Freiheitsgrade, des Knotens mit der Nummer
+# <Knotennummer>, aller im aktuellen Verzeichnis befindlichen tecplot-Dateien
+# (*.dat), wird in eine Datei (out.txt) geschrieben.
+#
+# -----------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 12.11.09
+#
+
+
+import os
+import sys
+import getopt
+import re
+from string import *
+import gzip
+
+
+#--------------------------------------- + ------------------------------------
+# Parameter/Optionen anzeigen: 
+# ============================
+#
+def info():
+  bold = "\033[1m"
+  reset = "\033[0;0m"
+  print ""
+  print "  getTecData (H.-U. Rempler Do 27. Nov 10:30:39 CET 2008)"
+  print ""
+  print bold+"Beschreibung:"+reset
+  print "  Auslesen von Daten(-saetzen) aus tecplot-Datei(en) und bei Parameter"
+  print "  FILENAME=all Datei 'out.txt' mit Ausgabe erstellen."
+  print ""
+  print bold+"Kommandozeile:"+reset
+  print "  getTecData <FILENAME|all> [<STRESS> (default=all)] [<NODE> (default=1)]"
+  print ""
+  print bold+"Beispiele:"+reset
+  print "  getTecData tecplot_0.001.dat 42 - "+bold+"alle "+reset+"DOFs von Knoten"+bold+" 42 "+reset+"auflisten"
+  print "  getTecData all u_x 42           - DOF"+bold+" u_x "+reset+"von Knoten"+bold+" 42 "+reset+"auflisten"
+  print "  getTecData all 42               - "+bold+"alle "+reset+"DOFs von Knoten"+bold+" 42 "+reset+"in Datei"+bold+" out.txt"+reset
+  print ""
+  print bold+"Bemerkung:"+reset
+  print "  Skript muss direkt in Tecplot-Verzeichnis z.B. ./tec gestartet werden."
+  print ""
+
+
+#--------------------------------------- + ------------------------------------
+# Sortierfunktion: 
+# ================
+#(benoetigt import re)
+# 
+# Beim Sortieren von String-Listen die Nummern beinhalten kommt es vor,
+# dass die normale Python-Sort-Funktion ein 'string10' zwischen 'string1' und
+# 'string2' setzt - diese Funktion kann als list.sort(compnum) verwendet werden
+# und liefert bessere Ergebnisse.
+#
+DIGITS = re.compile(r'[0-9]+')
+def compnum(x, y):
+  nx = ny = 0
+  while True:
+    a = DIGITS.search(x, nx)
+    b = DIGITS.search(y, ny)
+    if None in (a,b):
+      return cmp(x[nx:], y[ny:])
+    r = (cmp(x[nx:a.start()], y[ny:b.start()]) or
+       cmp(int(x[a.start():a.end()]), int(y[b.start():b.end()])))
+    if r:
+      return r
+    nx, ny = a.end(), b.end()
+
+
+#--------------------------------------- + ------------------------------------
+# tecplot-Daten auslesen:
+# =======================
+# (benoetigt import string)
+#
+# Uebergeben von Dateiname einer tecplot-Datei und Knotennummer liefert
+# saemtliche Werte vom Knoten als Dictionary zurueck.
+#
+def readData(filename, nodeNumber):
+  #------------------------------------- + ------------------------------------
+  # Datei oeffnen:
+  # ==============
+  #
+  if not os.path.exists(filename):	# existiert datei nicht
+    temp =  'No such file...\n'
+    print '=' * len(temp)
+    print temp
+    sys.exit()
+  else:
+    if filename[-2:] == "gz":
+      file = gzip.open(filename, 'rb')		# datei oeffnen - readonly
+    else:
+      file = open(filename, 'r')		# datei oeffnen - readonly
+
+
+  #------------------------------------- + ------------------------------------
+  # Header auslesen:
+  # ================
+  #
+  global variablen_namen
+  global timezone
+  global number_of_nodes
+  global number_of_elements
+  strings         = ''
+  variable        = ''
+  variablen_namen = []
+  infos           = []
+  lines           = ''
+  line_array      = []
+  
+  while 1:
+    line = file.readline()
+    try:
+      float(split(line, '.')[0])
+      #print float(split(line, '.')[0])
+      break
+    except:
+      lines = lines + line
+  line_array = split(lines, '=')
+  #print 'line_array:', line_array
+  
+  temp = split(line_array[2], '"')
+  for element in temp:
+    #print element[:2]
+    if not element[:1] == ' ':
+      if not element[:1] == '\n':
+        variablen_namen.append(element)
+  
+  timezone           = float(split(line_array[-5], '"')[1])
+  number_of_nodes    = int(split(line_array[-4], ',')[0])
+  number_of_elements = int(split(line_array[-3], ',')[0])
+  point_type         = split(line_array[-2], ',')[0]
+  element_type       = line_array[-1][:-1] # <- [:-1] fuer \n
+
+  #print 'timezone:', timezone   
+  #print 'number_of_nodes:', number_of_nodes    
+  #print 'number_of_elements:', number_of_elements 
+  #print 'point_type:', point_type	   
+  #print 'element_type:', element_type, '<-'
+
+  #print 'VARIABLE_NAMEN:', variablen_namen
+  
+
+  #------------------------------------- + ------------------------------------
+  # Daten auslesen:
+  # ===============
+  # 
+  daten_liste = []
+  daten_dict = {}
+  zaehler = 0
+  line_liste = []
+  variable = ''
+  zaehler_variablen = 0
+
+  line_liste = split(line)
+  while zaehler_variablen < len(variablen_namen):
+    daten_dict[variablen_namen[zaehler_variablen]] = str(line_liste[
+      zaehler_variablen])
+    zaehler_variablen = zaehler_variablen + 1
+  zaehler_variablen = 0
+  daten_liste.append(daten_dict)
+  daten_dict = {}
+  zaehler = zaehler + 1
+
+  while zaehler <= number_of_nodes-1:
+    line = file.readline()
+    line_liste = split(line)
+    while zaehler_variablen < len(variablen_namen):
+      daten_dict[variablen_namen[zaehler_variablen]] = str(line_liste[
+        zaehler_variablen])
+      zaehler_variablen = zaehler_variablen + 1
+    zaehler_variablen = 0
+    daten_liste.append(daten_dict)
+    daten_dict = {}
+    zaehler = zaehler + 1
+  file.close()
+  #return daten_liste
+  #for toro in daten_liste[nodeNumber]:
+  #  print toro
+  #print daten_liste[nodeNumber]
+  return daten_liste[nodeNumber]
+
+
+#--------------------------------------- + ------------------------------------
+# Kommandozeilenargumente verarbeiten:
+# ====================================
+#
+FILENAME  = ''
+NODE      = 1
+STRESS    = ''
+fileArray = []
+WRITEFILE = 'out.txt'
+
+options, arguments = getopt.getopt(sys.argv[1:], '')
+if arguments == []:
+  info()
+  sys.exit()
+else:
+  FILENAME = str(arguments[0])
+  try:
+    NODE = int(arguments[-1])
+    try:
+      STRESS = str(arguments[-2])
+      if STRESS == FILENAME:
+        STRESS = ''
+    except:
+      pass
+  except:
+    STRESS = str(arguments[-1])
+    if STRESS == 'all':
+      STRESS = ''
+    pass
+
+
+#--------------------------------------- + ------------------------------------
+# Energie!
+# ========
+#
+if FILENAME == 'all':
+  if STRESS == '':
+    write = open(WRITEFILE, 'w')
+  fileArrayTemp = os.listdir('./')
+  for i in fileArrayTemp:
+    if (i.split('.')[-1] == 'dat') or (i.split('.')[-1] == 'gz'):
+      fileArray.append(i)
+  fileArrayTemp = ''
+  fileArray.sort(compnum)
+  tempcounter = 1
+  for u in fileArray:
+    if STRESS == '':
+      dataDictionary = readData(u, NODE-1)
+      if tempcounter == 1:
+	write.write('#\n')
+	write.write('# +' + '=' * 42 + '+\n')
+	write.write('# |%20s\t:' % 'Number of nodes ' + '%16i' % number_of_nodes + '    |\n')
+	write.write('# |%20s\t:' % 'Number of elements' + '%16i' % number_of_elements + '    |\n')
+	write.write('# +' + '=' * 42 + '+\n')
+	write.write('# |%20s\t:' % 'Node number' + '%16i' % int(NODE) + '    |\n')
+	write.write('# +' + '-' * 42 + '+\n')
+	write.write('#\n')
+        output_line = '%16s' % '#       timezone'
+        write.write(output_line)
+	x = 1
+        for j in variablen_namen:
+	  output_line = '%16s' % ('[' + str(x) + '] ' + j)
+	  write.write(output_line)
+	  x = x + 1
+	write.write('\n')
+      output_line = '%16e' % timezone
+      write.write(output_line)
+      for j in variablen_namen:
+	output_line = '%16e' % float(dataDictionary[j])
+	write.write(output_line)
+      write.write('\n')
+    else:
+      dataDictionary = readData(u, NODE-1)
+      if tempcounter == 1:
+	print
+	print '+' + '=' * 42 + '+'
+	print '|%20s\t:' % 'Number of nodes', '%16i' % number_of_nodes + ' |'
+	print '|%20s\t:' % 'Number of elements', '%16i' % number_of_elements + ' |'
+	print '|%20s\t:' % 'Timezone', '%16f' % timezone + ' |'
+	print '+' + '=' * 42 + '+'
+	print '|%20s\t:' % 'Node number', '%16i' % int(NODE) + ' |'
+	print '|%20s\t:' % 'Stress', '%16s' % STRESS + ' |'
+	print '+' + '-' * 42 + '+'
+      print '|%20f\t:' % timezone, '%16e' % float(dataDictionary[STRESS]) + ' |'
+    tempcounter = 0
+  if STRESS == '':
+    write.close()
+    print
+    print '+' + '=' * 42 + '+'
+    print '|%20s\t:' % 'File written', '%16s' % WRITEFILE + ' |'
+  print '+' + '=' * 42 + '+'
+  print
+else:
+  dataDictionary = readData(FILENAME, NODE-1)
+  print
+  print '+' + '=' * 42 + '+'
+  print '|%20s\t:' % 'Number of nodes', '%16i' % number_of_nodes + ' |'
+  print '|%20s\t:' % 'Number of elements', '%16i' % number_of_elements + ' |'
+  print '|%20s\t:' % 'Timezone', '%16f' % timezone + ' |'
+  print '+' + '=' * 42 + '+'
+  print '|%20s\t:' % 'Node number', '%16i' % int(NODE) + ' |'
+  print '+' + '-' * 42 + '+'
+  for i in variablen_namen:
+    print '|%20s\t:' % i, '%16e' % float(dataDictionary[i]) + ' |'
+  print '+' + '-' * 42 + '+'
+  print

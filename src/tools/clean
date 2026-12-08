@@ -1,0 +1,36 @@
+#!/bin/sh
+# --- clean -------------------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# PANDAS Ausgabedateien in anzugebendes Verzeichnis verschieben
+#
+# clean <Verzeichnis>
+#
+# -----------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 06.10.09
+#
+
+FILES="cut* state*.gz final*.gz fatal*.gz out out_* out.* output.txt \
+       tec/* *.odb *.jnl *.log *.msg *.prt *.sta *.com *.mod *.rpy* *.dat \
+       pstress*"
+B="[1m"
+UB="[0m"
+
+echo
+if test $# -ne 1; then
+  echo "  Bitte Verzeichnis mit angeben..."
+  echo
+  exit 1
+else
+  echo "  Loesche Inhalt aus Verzeichnis ${B}${1}${UB}"
+  rm -f ./$1/*
+  for FILE in $(ls -1 ${FILES} 2> /dev/null); do
+    echo "  Verschiebe ${B}${FILE}${UB} in ${B}${1}${UB}"
+    mv $FILE ./$1/ 2> /dev/null
+  done
+fi
+echo

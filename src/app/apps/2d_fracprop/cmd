@@ -1,0 +1,137 @@
+#--- Bildschirmeldungen aus
+scrmsg     off
+
+#==============================================================================
+#--- Problem einlesen & Netz erzeugen (Reihenfolge beachten!)
+#==============================================================================
+
+#--- Einlesen der Geometrie und Materialparameter
+read 	2d_poqiphas.shape
+read 	mesh/2d_fracprop_coarse.nodes
+read 	mesh/2d_fracprop_coarse.elems
+read 	mesh/2d_fracprop_coarse.edges
+read 	2d_poqiphas.ivars
+read 	2d_poqiphas.param
+read 	mesh/2d_fracprop_coarse.elmat
+
+#--- Einlesen der Geometrie und Materialparameter
+#read 	2d_poqiphas.shape
+#read 	mesh/2d_fracprop_fine.nodes
+#read 	mesh/2d_fracprop_fine.elems
+#read 	mesh/2d_fracprop_fine.edges
+#read 	2d_poqiphas.ivars
+#read 	2d_poqiphas.param
+#read 	mesh/2d_fracprop_fine.elmat
+
+#--- Einlesen der Geometrie und Materialparameter
+#read 	2d_poqiphas.shape
+#read 	mesh/2d_fracprop_original.nodes
+#read 	mesh/2d_fracprop_original.elems
+#read 	mesh/2d_fracprop_original.edges
+#read 	2d_poqiphas.ivars
+#read 	2d_poqiphas.param
+#read 	mesh/2d_fracprop_original.elmat
+
+#--- Einlesen der Geometrie und Materialparameter
+#read 	2d_poqiphas.shape
+#read 	mesh/2d_fracprop_yr.nodes
+#read 	mesh/2d_fracprop_yr.elems
+#read 	mesh/2d_fracprop_yr.edges
+#read 	2d_poqiphas.ivars
+#read 	2d_poqiphas.param
+#read 	mesh/2d_fracprop_yr.elmat
+
+
+
+
+#==============================================================================
+#--- Matrixtyp, Vorkond. etc.
+#==============================================================================
+
+#--- Matrix-Parameter
+linear         set     matrix     CSR
+linear         set     solver     GMRES
+linear         set     precond    ILUK8
+
+
+#==============================================================================
+#--- allg. Parameter einstellen
+#==============================================================================
+
+#--- Flags setzen
+set     bc     boundary
+
+#--- Zeitintegration
+dae     set     method     Euler
+
+#--- DAE-Parameter
+dae 	set hmax 	1e+0
+dae 	set hmin 	1e-10
+dae     set h0   	1e+0                       # Anfangsschrittweite
+dae     set ncontrol     true  	  		       # "Schrittweitensteuerung" Newton (ohne Fehlerschaetzung) [FALSE]
+dae     set nstepmin     3        		       # Minimalzahl Newtonschritte ->ncontrol [5]
+dae     set nstepmax     25      		       # Maximalzahl Newtonschritte ->ncontrol [10]
+dae     set rtol         1e-4     		       # Relative Toleranz fuer DAE-Loeser (fuer control=TRUE) [0.0001]
+dae     set atol         1e-3     		       # Absolute Toleranz fuer DAE-Loeser (fuer control=TRUE) [0.0001]
+                                               
+#--- NEWTON-Parameter                          
+newton     set numtan       FALSE               # Tangente (Jacobi-Matrix) numerisch berechnen? (Nur im Notfall, da sehr langsam) [FALSE]
+newton     set iter         1000                # Max. Iterationszahl im Newton-Verfahren [10]
+newton     set rtol         1e-4   	           # Relative Toleranz fuer Newtonloeser (Residuum) [0.01]
+newton     set atol         1e-3                # Absolute Toleranz fuer Newtonloeser (Residuum) [0.0001]
+newton     set lkappa       0.1                # newton.atol * newton.lkappa <= dae.atol !
+
+
+#--- NEWTON-Parameter: Vereinfachtes Newton
+newton     set     simp     FALSE
+
+
+#==============================================================================
+#--- Datenausgabe
+#==============================================================================
+#--Ausgabe an Knotenpunkten
+
+#set outnode 2903 #Riss Spitze X 100 Y 0
+set outnode 2904 #Kurz nach Rissspitze X 100.XX Y 0
+#set outnode 2291 #Mitte  X 500 Y 0
+
+
+#--- Ausgabe im Tecplot-Format (./tec/*.dat)
+set     quadtec FALSE
+set     gziptec FALSE 
+set     tecout  TRUE
+set     tecsave 0.0e+0       	    		 # = 0.0 -> jeden Zeitschritt speichern
+
+#--- Ausgabe des Residuums und der Jacobimatrix nach jedem Zeitschritt
+set     outres     FALSE
+set     outjac     FALSE
+
+#==============================================================================
+#--- Berechnung 1 Initiierung
+#==============================================================================
+
+init    2
+go
+
+
+#==============================================================================
+#--- Berechnung 2 Fluss
+#==============================================================================
+
+#--- DAE-Parameter
+dae     set hnew   	5e-2                      # Anfangsschrittweite
+dae 	set hmax 	5e-2
+dae 	set hmin 	1e-10
+
+
+init    50
+go
+
+
+#--- Status speichern
+save     final
+writetec     tec/tecplot_final.dat
+
+#--- PANDAS-Ende
+quit
+

@@ -1,0 +1,3 @@
+rm -rf *.o libtspack.a
+ls -1 *.f | grep -v MAIN.f | grep -v tspack.f | cut -d. -f1 | while read a ; do gfortran -O -c -o $a.o $a.f ; done
+ar rlc libtspack.a *.o

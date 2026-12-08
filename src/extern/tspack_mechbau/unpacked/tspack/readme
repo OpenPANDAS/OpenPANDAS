@@ -1,0 +1,12 @@
+Was:	TSPACK ist Algorithmus 716 aus der TOMS-Bibliothek
+Wozu:	Berechnung von "splines in tension"
+Autor:	R. J. Renka
+Datum:	27-05-91
+Wo:	Netlib/TOMS
+
+Aenderungen (P.E. Sun May 12 14:26:56 MES 1996):
+- Erklaerungen am Anfang von 716 alle mit Kommentar-Zeichen 'C'
+  versehen --> tspack.f
+- fsplit tspack.f (zum Erzeugen der einzelnen FORTRAN-Quellen)
+- Makefile erstellt (ohne MAIN.f!)
+

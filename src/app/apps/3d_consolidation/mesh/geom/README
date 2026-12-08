@@ -1,0 +1,12 @@
+Creation of the geometry in cubit
+
+geany buchenblatt.jou  : its like an cmd file
+
+direktes uebersetzen fuer PANDAS
+
+Bsp.:
+/auto/opt/mib/bin/mesh2pandas cubit 3d.g ./ Posihook 3d
+
+check code and customize (anpassen) for your system.
+
+have fun :)

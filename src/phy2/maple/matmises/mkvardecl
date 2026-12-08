@@ -1,0 +1,57 @@
+#!/bin/sh
+
+# Usage:	mkvardec <input file> <output file>
+# Purpose:	Variablen-Deklaration fuer die "t.."-Variablen
+#		eines Maple-generierten C-Programmstuecks generieren
+# Date:		Sat Jan  9 19:36:31 MET 1999
+
+IFILE=$1
+OFILE=$2
+
+echo "Generiere \"t..\"-Variablendeklarationen aus $IFILE nach $OFILE ..."
+
+# Liste der Variablen erzeugen
+vars=`cat $IFILE | grep '=' | awk '{print $1}' | grep '^t'`
+
+# Letzte Variable merken
+for var in $vars
+do
+  lastvar=$var
+done
+
+# Ausgabe-Datei anlegen
+echo "  /*" > $OFILE
+echo "   * Temporaere Variablen des nachfolgenden Maple-Quellcodes" >> $OFILE
+echo "   */" >> $OFILE
+
+# Variablen-Deklaration erzeugen
+varcnt=0
+varstr1="  TValue	"
+varstr2=""
+for var in $vars
+do
+  if [ $varcnt -eq 0 ]; then
+    varstr2="$varstr1$var"
+  else
+    varstr2="$varstr1 $var"
+  fi
+  if [ "$var" = "$lastvar" ]; then
+    varstr1="$varstr2;"
+  else
+    varstr1="$varstr2,"
+  fi
+  varcnt=`echo "$varcnt+1" | bc`
+  if [ $varcnt -eq 10 ]; then
+    echo "$varstr1" >> $OFILE
+    varcnt=0
+    varstr1="		"
+  fi
+done
+
+# Variablen-Deklaration ausgeben
+echo "$varstr1" >> $OFILE
+echo            >> $OFILE
+
+# Quell-File mit korrigierter Einrueckung dranhaengen
+cat $IFILE | sed -e 's/^[ 	][ 	]*t/  t/' \
+                 -e 's/^[       ][      ]*l/  l/' >> $OFILE

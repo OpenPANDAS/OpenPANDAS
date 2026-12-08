@@ -1,0 +1,93 @@
+#--- Bildschirmmeldungen aus
+scrmsg 	on
+
+#==============================================================================
+#--- Matrixtyp, Vorkond. etc.
+#==============================================================================
+
+linear 	set 	precond ILUK2
+linear 	set 	solver 	GMRES
+#linear  set     krylov  15
+#linear  set     preauto TRUE
+#linear  set     premin  20
+#linear  set     premax  50
+
+#==============================================================================
+#--- Problem einlesen & Netz erzeugen (Reihenfolge beachten!)
+#==============================================================================
+
+#--- Matrix-Parameter fuer 
+#--- direkter Loeser
+#linear  set     matrix 	profile
+linear  set     matrix 	csr
+
+read 	3d_consolidation.shape
+
+#--- Netz einlesen
+read 	mesh/mesh.nodes
+read 	mesh/mesh.elems
+read 	mesh/mesh.surfs
+
+#--- physikspez. Files
+read 	3d_consolidation.ivars
+read 	3d_consolidation.param
+
+#--- ...?
+grid	bounds
+
+#--- Flags setzen
+#set 	bc 	displscale
+set 	bc 	boundary
+
+#--- Vereinfachtes Newton 
+newton 	set 	simp 	FALSE
+
+#--- Numerische Tangente 
+newton set 	numtan 	TRUE
+
+#--- Zeitintegration
+dae 	set 	method 	Euler
+#dae 	set 	method 	Alex21S
+#dae 	set 	method 	Cash32
+
+#--- DAE-Parameter
+#dae 	set 	control TRUE
+dae 	set 	ncontrol TRUE
+#dae 	set 	richext TRUE
+dae 	set 	h0 	0.1
+dae 	set 	atol 	1e-5
+dae 	set 	rtol 	1e-6
+
+#--- NEWTON-Parameter
+newton 	set 	atol 	1e-7
+newton 	set 	rtol 	1e-8
+newton 	set 	iter 	100
+
+#==============================================================================
+#--- Datenausgabe
+#==============================================================================
+set 	outnode 4048
+#set 	outvars FALSE
+
+#--- Ausgabe im Tecplot-Format (./tec/*.dat)
+set 	tecout 	TRUE
+
+#--- Tecplot-Format um quadratische Elemente erweitern
+set 	quadtec FALSE
+
+#--- *.dat files werden gezippt -> spart platz und panpost kanns trotzdem lesen
+set     gziptec FALSE
+
+#====================================
+#--- Berechnung		 1. Schritt
+#====================================
+dae 	set 	hmax 	10
+#--- Ende festlegen
+init 	1200
+#---Rechnen
+go
+
+#---Status abspeichern
+save final mesh
+quit
+

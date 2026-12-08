@@ -1,0 +1,38 @@
+/*---------------------------------------------------------------------------*\
+ *									                                         *
+ *				             PANDAS contributors				             *
+ *									                                         *
+ *---------------------------------------------------------------------------*
+A. Acartürk
+M. Ammann
+A. Avci
+O. Avci
+P. Blome
+S. Diebels
+G. Eipper 
+P. Ellsiepen 
+J. L. Eurich
+D. Fink
+S. Ghadiani 
+T. Graf
+K. Häberle
+Y. Heider
+D. Koch
+S. Jamai
+H. Müllerschön
+N. Karajan
+I. Komarova
+R. Krause
+C. Luo
+J. Mabuma
+D. Mahnkopf
+B. Markert
+H.-U. Rempler
+Y. Rivas
+M. Schenke
+B. Scholz
+P. Schröder
+A. Sonntag
+W. Volk
+A. Wagner
+/*---------------------------------------------------------------------------*\

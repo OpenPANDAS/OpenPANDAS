@@ -1,0 +1,110 @@
+#!/bin/bash
+
+# -----------------------------------------------------------------------------
+# Allgemeine Variablen
+MINUS="--------------------------------------------------------------------------------"
+PLUS="++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+B="[1m"
+UB="[0m"
+PROB=${1}
+
+# -----------------------------------------------------------------------------
+# Fehlermeldung ausgeben
+error()
+{
+  echo $MINUS
+  echo $MSG
+  echo
+  exit 1
+}
+
+# -----------------------------------------------------------------------------
+# Meldung ausgeben
+message()
+{
+  echo $PLUS
+  echo $MSG
+  echo
+}
+
+# -----------------------------------------------------------------------------
+# Meldung ausgeben - ohne Zeilenumbruch!
+messagen()
+{
+  echo $PLUS
+  echo -n $MSG
+  echo -n " "
+}
+
+# -----------------------------------------------------------------------------
+# Makefile Abhaengigkeiten aufloesen
+depend()
+{
+  DIR=${PWD}
+  MSG="Modul ${B}\"lib\"${UB} Abhaengigkeiten aufloesen"
+  messagen
+  cd ../lib
+  /bin/bash -c "make depend 2>&1" | grep NOTHING \
+  & while ps -p $! >/dev/null ; do echo -n . ; sleep 1 ; done ; echo -e "\n"
+  cd ${DIR}
+  MSG="Modul ${B}\"phy${userDIM}\"${UB} Abhaengigkeiten aufloesen"
+  messagen
+  cd ../phy${userDIM}
+  /bin/bash -c "make depend 2>&1" | grep NOTHING \
+  & while ps -p $! >/dev/null ; do echo -n . ; sleep 1 ; done ; echo -e "\n"
+  cd ${DIR}
+}
+
+# -----------------------------------------------------------------------------
+# Problem kompilieren
+compile()
+{
+  MSG="Problem ${B}\"${PROB}\"${UB} wird uebersetzt"
+  messagen
+  make
+  result=$?
+  #> make.log 2>&1 \
+  #& while ps -p $! >/dev/null ; do echo -n . ; sleep 1 ; done ; echo -e "\n"
+  #result=$(cat make.log | grep -v INFO | grep -v "\-\-\-\-\-\-\-\-\-\-\-\-\-\-")
+  #rm -rf make.log
+}
+
+# -----------------------------------------------------------------------------
+# Energie!
+if test -e apps/${PROB}/${PROB}.bc; then
+  MSG="Uebersetzen von PANDAS fuer Problem ${B}\"${PROB}\"${UB} ..."
+  message
+  userDIM=$(echo ${PROB} | cut -c1)
+  pandasDIM=$(cat ../mak/general.mak | grep DIM | head -1 | cut -d= -f2)
+  if [ $pandasDIM -ne $userDIM ]; then
+    MSG="HINWEIS: PANDAS wird auf ${B}${userDIM}D${UB} umgeschalten."
+    message
+    sed -i -e "s/DIM=${pandasDIM}/DIM=${userDIM}/" "../mak/general.mak"
+  fi
+  touch pandas.c
+  ln -s -f apps/${PROB}/${PROB}.bc pandas.bc
+  rm -f pandas.o
+  # --- BASH Kung-Fu! ---
+  depend
+  compile
+  if [ $result -ne 0 ]; then
+    echo $result
+    MSG="ACHTUNG: FEHLER BEIM UEBERSETZEN VON PANDAS! (make realclean?, debug?)"
+    error
+  else
+    mv -f pandas apps/${PROB}/pandas.bin
+    echo "#!/bin/bash" >  apps/${PROB}/pandas
+    echo "export LC_NUMERIC=C" >> apps/${PROB}/pandas
+    echo "export XLIB_SKIP_ARGB_VISUALS=1" >> apps/${PROB}/pandas
+    echo "export PATH=.:../../../bin:$PATH" >> apps/${PROB}/pandas
+    echo "export TERM=xterm" >> apps/${PROB}/pandas
+    echo 'pandas.bin $*' >> apps/${PROB}/pandas
+    chmod +x apps/${PROB}/pandas
+    MSG="... fertig: apps/${PROB}/pandas."
+    message
+  fi
+  exit 0
+else
+  MSG="ACHTUNG: PROBLEM ${B}\"${PROB}\"${UB} EXISTIERT NICHT ..."
+  error
+fi

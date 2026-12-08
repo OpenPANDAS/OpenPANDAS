@@ -1,0 +1,1340 @@
+#!/usr/bin/env python3
+# --- visPandasMesh -----------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# Visualisieren von PANDAS Netzen
+#
+# -----------------------------------------------------------------------------
+# Optionen:
+# =========
+#   - Oberflaechen hervorheben
+#   - Elementenummern plotten
+#   - Elemente ausblenden
+#   - ...
+#   - siehe "-h"
+#
+# -----------------------------------------------------------------------------
+# Beispiele:
+# ==========
+#./visPandasMesh -d 2 /tmp/mesh -o -e 2-3
+#./visPandasMesh -d 3 /tmp/mesh -o -e "1 2 3" -s all
+#./visPandasMesh -d 3 /tmp/mesh -o -e "1 2 3" -s 1-2
+#
+# -----------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 22.10.10
+#
+
+
+# -----------------------------------------------------------------------------
+# Global config-variables
+# =======================
+DEBUG = False
+
+
+# ------------------------------------------------------------------------------
+# Import libraries
+# ================
+import os
+import sys
+import getopt
+import re
+import math
+import operator
+# Python 2 string-module compatibility helpers.
+def split(value, separator=None):
+  return value.split(separator)
+
+def strip(value, characters=None):
+  return value.strip(characters)
+import vtk
+from optparse import OptionParser
+
+
+#--------------------------------------- + ------------------------------------
+def message(text):
+  # Standard-Meldung ausgeben:
+  # ==========================
+  #
+  text = strip(text,'\n')
+  text = '|  MESSAGE: ' + text + '\n'
+  if len(text) < 78: length = len(text)
+  else: length = 78
+  print('\n+' + '=' * length + '+\n' + text)
+
+
+#--------------------------------------- + ------------------------------------
+def error(text):
+  # Fehlermeldung ausgeben:
+  # =======================
+  #
+  text = strip(text,'\n')
+  text = '|  ERROR: ' + text + '\n'
+  if len(text) < 78: length = len(text)
+  else: length = 78
+  print('\n+' + '!' * length + '+\n' + text)
+
+
+#--------------------------------------- + ------------------------------------
+def debug(name, text):
+  # Debugmeldung ausgeben:
+  # ======================
+  #
+  global DEBUG
+
+  if DEBUG:
+    print('-' * 36, 'DEBUG:', '-' * 36)
+    print(name, '\t:', text)
+
+
+#--------------------------------------- + ------------------------------------
+def readNodes(FILENAME):
+  # Knotendatei einlesen:
+  # =====================
+  #
+  global DIM
+  nodesarray = []
+
+  file  = open(FILENAME, 'r')
+  nodes = int(split(file.readline())[1])
+  file.readline()
+  file.readline()
+  for i in range(nodes):
+    line  = file.readline()
+
+    if line[0] == '#':  #igore comments
+        continue
+
+    parts = split(line)
+    x     = float(parts[0])
+    y     = float(parts[1])
+    if DIM == 3:
+      z     = float(parts[2])
+      nodesarray.append([x,y,z])
+    elif DIM == 2:
+      nodesarray.append([x,y])
+    else:
+      error('WTF? (nodes)')
+  file.close()
+
+  return nodesarray
+
+
+#--------------------------------------- + ------------------------------------
+def centroid(nodes):
+  # Mittelpunkt berechnen (danke Nils ;):
+  # =====================================
+  #
+  global DIM
+
+  X = 0
+  Y = 1
+  Z = 2
+
+  COG = [0, 0, 0]
+
+  for node in nodes:
+    COG[X] += node[X]
+    COG[Y] += node[Y]
+    if DIM == 3:
+      COG[Z] += node[Z]
+
+  COG[X] = COG[X]/len(nodes)
+  COG[Y] = COG[Y]/len(nodes)
+  if DIM == 3:
+    COG[Z] = COG[Z]/len(nodes)
+
+  return COG
+
+
+#--------------------------------------- + ------------------------------------
+def readElems(FILENAME):
+  # Elementdatei einlesen:
+  # ======================
+  #
+  global nodesArray
+  global DIM
+  net                = []
+  elemsNodeNumsArray = []
+
+  file  = open(FILENAME, 'r')
+  elems    = int(split(file.readline())[1])
+  file.readline()
+  file.readline()
+  for i in range(elems):
+    elem = []
+    nodenums = []
+    line = file.readline()
+
+    if line[0] == '#':  #igore comments
+        continue
+
+    parts = split(line)
+    for i in parts:
+      elem.append(nodesArray[int(i)-1])
+      nodenums.append(int(i))
+    net.append(elem[:])
+    elemsNodeNumsArray.append(nodenums[:])
+  file.close()
+
+  return net, elemsNodeNumsArray
+
+
+#--------------------------------------- + ------------------------------------
+def readSurfs(FILENAME):
+  # Oberflaechendatei einlesen:
+  # ===========================
+  #
+  global nodesArray
+  net   = []
+
+  file  = open(FILENAME, 'r')
+  elems = int(split(file.readline())[1])
+  file.readline()
+  file.readline()
+  for i in range(elems):
+    elem = []
+    line = file.readline()
+
+    if line[0] == '#':  #igore comments
+        continue
+
+    parts = split(line)
+    surface_number = int(parts[-1:][0])
+    for i in parts[:-1]:
+      elem.append(nodesArray[int(i)-1])
+    elem.append(surface_number)
+    net.append(elem[:])
+  file.close()
+
+  return net
+
+
+#--------------------------------------- + ------------------------------------
+def vtkLINE(node1, node2, style, index):
+  # Element LINE plotten:
+  # =====================
+  #
+  global ren
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(2)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+
+  Object = vtk.vtkLine()
+  Object.GetPointIds().SetNumberOfIds(2)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                            Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  locals()["LINEActor_"+str(index)] = vtk.vtkActor()
+  locals()["LINEActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["color"]  == "red":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["color"]  == "green":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["color"]  == "blue":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["color"]  == "black":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["color"]  == "white":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  elif style["color"]  == "yellow":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 0)
+  elif style["color"]  == "magenta":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 1)
+  else:
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  ren.AddActor(locals()["LINEActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkPLATE3(elem, style, index):
+  # Element PLATE3 plotten:
+  # =======================
+  #
+  global ren
+
+  node1  = elem[0]
+  node2  = elem[1]
+  node3  = elem[2]
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(3)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+  Points.InsertPoint(2,  node3[0],  node3[1],  node3[2])
+
+  Object = vtk.vtkTriangle()
+  Object.GetPointIds().SetNumberOfIds(3)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+  Object.GetPointIds().SetId(2, 2)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                              Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  edgesFilter = vtk.vtkExtractEdges()
+  edgesFilter.SetInputData(ObjectGrid)
+  polyMapper = vtk.vtkPolyDataMapper()
+  polyMapper.SetInputConnection(edgesFilter.GetOutputPort())
+  polyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  locals()["PLATE3wireActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE3wireActor_"+str(index)].SetMapper(polyMapper)
+
+  locals()["PLATE3solidActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE3solidActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["fillcolor"]  == "red":
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["fillcolor"]  == "green":
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["fillcolor"]  == "blue":
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["fillcolor"]  == "black":
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["fillcolor"]  == "white":
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE3solidActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+  # --- Farben Kontur
+  if style["outlinecolor"]  == "red":
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["outlinecolor"]  == "green":
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["outlinecolor"]  == "blue":
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["outlinecolor"]  == "black":
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["outlinecolor"]  == "white":
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE3wireActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  # --- Kontur / Fuellung
+  if style["outline"] == "yes":
+    ren.AddActor(locals()["PLATE3wireActor_"+str(index)])
+  if style["filled"] == "yes":
+    ren.AddActor(locals()["PLATE3solidActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkPLATE4(elem, style, index):
+  # Element PLATE4 plotten:
+  # =======================
+  #
+  global ren
+
+  node1  = elem[0]
+  node2  = elem[1]
+  node3  = elem[2]
+  node4  = elem[3]
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(4)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+  Points.InsertPoint(2,  node3[0],  node3[1],  node3[2])
+  Points.InsertPoint(3,  node4[0],  node4[1],  node4[2])
+
+  Object = vtk.vtkQuad()
+  Object.GetPointIds().SetNumberOfIds(4)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+  Object.GetPointIds().SetId(2, 2)
+  Object.GetPointIds().SetId(3, 3)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                              Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  edgesFilter = vtk.vtkExtractEdges()
+  edgesFilter.SetInputData(ObjectGrid)
+  polyMapper = vtk.vtkPolyDataMapper()
+  polyMapper.SetInputConnection(edgesFilter.GetOutputPort())
+  polyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  locals()["PLATE4wireActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE4wireActor_"+str(index)].SetMapper(polyMapper)
+
+  locals()["PLATE4solidActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE4solidActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["fillcolor"]  == "red":
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["fillcolor"]  == "green":
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["fillcolor"]  == "blue":
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["fillcolor"]  == "black":
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["fillcolor"]  == "white":
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE4solidActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+  # --- Farben Kontur
+  if style["outlinecolor"]  == "red":
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["outlinecolor"]  == "green":
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["outlinecolor"]  == "blue":
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["outlinecolor"]  == "black":
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["outlinecolor"]  == "white":
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE4wireActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  # --- Kontur / Fuellung
+  if style["outline"] == "yes":
+    ren.AddActor(locals()["PLATE4wireActor_"+str(index)])
+  if style["filled"] == "yes":
+    ren.AddActor(locals()["PLATE4solidActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkPLATE6(elem, style, index):
+  # Element PLATE6 plotten:
+  # =======================
+  #
+  global ren
+
+  node1  = elem[0]
+  node2  = elem[1]
+  node3  = elem[2]
+  node4  = elem[3]
+  node5  = elem[4]
+  node6  = elem[5]
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(6)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+  Points.InsertPoint(2,  node3[0],  node3[1],  node3[2])
+  Points.InsertPoint(3,  node4[0],  node4[1],  node4[2])
+  Points.InsertPoint(4,  node5[0],  node5[1],  node5[2])
+  Points.InsertPoint(5,  node6[0],  node6[1],  node6[2])
+
+  Object = vtk.vtkQuadraticTriangle()
+  Object.GetPointIds().SetNumberOfIds(6)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+  Object.GetPointIds().SetId(2, 2)
+  Object.GetPointIds().SetId(3, 3)
+  Object.GetPointIds().SetId(4, 4)
+  Object.GetPointIds().SetId(5, 5)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                              Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  edgesFilter = vtk.vtkExtractEdges()
+  edgesFilter.SetInputData(ObjectGrid)
+  polyMapper = vtk.vtkPolyDataMapper()
+  polyMapper.SetInputConnection(edgesFilter.GetOutputPort())
+  polyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  locals()["PLATE6wireActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE6wireActor_"+str(index)].SetMapper(polyMapper)
+
+  locals()["PLATE6solidActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE6solidActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["fillcolor"]  == "red":
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["fillcolor"]  == "green":
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["fillcolor"]  == "blue":
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["fillcolor"]  == "black":
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["fillcolor"]  == "white":
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE6solidActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+  # --- Farben Kontur
+  if style["outlinecolor"]  == "red":
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["outlinecolor"]  == "green":
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["outlinecolor"]  == "blue":
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["outlinecolor"]  == "black":
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["outlinecolor"]  == "white":
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE6wireActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  # --- Kontur / Fuellung
+  if style["outline"] == "yes":
+    ren.AddActor(locals()["PLATE6wireActor_"+str(index)])
+  if style["filled"] == "yes":
+    ren.AddActor(locals()["PLATE6solidActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkPLATE8(elem, style, index):
+  # Element PLATE8 plotten:
+  # =======================
+  #
+  global ren
+
+  node1  = elem[0]
+  node2  = elem[1]
+  node3  = elem[2]
+  node4  = elem[3]
+  node5  = elem[4]
+  node6  = elem[5]
+  node7  = elem[6]
+  node8  = elem[7]
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(8)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+  Points.InsertPoint(2,  node3[0],  node3[1],  node3[2])
+  Points.InsertPoint(3,  node4[0],  node4[1],  node4[2])
+  Points.InsertPoint(4,  node5[0],  node5[1],  node5[2])
+  Points.InsertPoint(5,  node6[0],  node6[1],  node6[2])
+  Points.InsertPoint(6,  node7[0],  node7[1],  node7[2])
+  Points.InsertPoint(7,  node8[0],  node8[1],  node8[2])
+
+  Object = vtk.vtkQuadraticQuad()
+  Object.GetPointIds().SetNumberOfIds(8)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+  Object.GetPointIds().SetId(2, 2)
+  Object.GetPointIds().SetId(3, 3)
+  Object.GetPointIds().SetId(4, 4)
+  Object.GetPointIds().SetId(5, 5)
+  Object.GetPointIds().SetId(6, 6)
+  Object.GetPointIds().SetId(7, 7)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                              Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  edgesFilter = vtk.vtkExtractEdges()
+  edgesFilter.SetInputData(ObjectGrid)
+  polyMapper = vtk.vtkPolyDataMapper()
+  polyMapper.SetInputConnection(edgesFilter.GetOutputPort())
+  polyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  locals()["PLATE8wireActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE8wireActor_"+str(index)].SetMapper(polyMapper)
+
+  locals()["PLATE8solidActor_"+str(index)] = vtk.vtkActor()
+  locals()["PLATE8solidActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["fillcolor"]  == "red":
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["fillcolor"]  == "green":
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["fillcolor"]  == "blue":
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["fillcolor"]  == "black":
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["fillcolor"]  == "white":
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE8solidActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+  # --- Farben Kontur
+  if style["outlinecolor"]  == "red":
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["outlinecolor"]  == "green":
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["outlinecolor"]  == "blue":
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["outlinecolor"]  == "black":
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["outlinecolor"]  == "white":
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["PLATE8wireActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  # --- Kontur / Fuellung
+  if style["outline"] == "yes":
+    ren.AddActor(locals()["PLATE8wireActor_"+str(index)])
+  if style["filled"] == "yes":
+    ren.AddActor(locals()["PLATE8solidActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkTETRA10(elem, style, index):
+  # Element TETRA10 plotten:
+  # ========================
+  #
+  global ren
+
+  node1  = elem[0]
+  node2  = elem[1]
+  node3  = elem[2]
+  node4  = elem[3]
+  node5  = elem[4]
+  node6  = elem[5]
+  node7  = elem[6]
+  node8  = elem[7]
+  node9  = elem[8]
+  node10 = elem[9]
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(10)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+  Points.InsertPoint(2,  node3[0],  node3[1],  node3[2])
+  Points.InsertPoint(3,  node4[0],  node4[1],  node4[2])
+  Points.InsertPoint(4,  node5[0],  node5[1],  node5[2])
+  Points.InsertPoint(5,  node6[0],  node6[1],  node6[2])
+  Points.InsertPoint(6,  node7[0],  node7[1],  node7[2])
+  Points.InsertPoint(7,  node8[0],  node8[1],  node8[2])
+  Points.InsertPoint(8,  node9[0],  node9[1],  node9[2])
+  Points.InsertPoint(9, node10[0], node10[1], node10[2])
+
+  Object = vtk.vtkQuadraticTetra()
+  Object.GetPointIds().SetNumberOfIds(10)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+  Object.GetPointIds().SetId(2, 2)
+  Object.GetPointIds().SetId(3, 3)
+  Object.GetPointIds().SetId(4, 4)
+  Object.GetPointIds().SetId(5, 5)
+  Object.GetPointIds().SetId(6, 6)
+  Object.GetPointIds().SetId(7, 7)
+  Object.GetPointIds().SetId(8, 8)
+  Object.GetPointIds().SetId(9, 9)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                            Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  edgesFilter = vtk.vtkExtractEdges()
+  edgesFilter.SetInputData(ObjectGrid)
+  polyMapper = vtk.vtkPolyDataMapper()
+  polyMapper.SetInputConnection(edgesFilter.GetOutputPort())
+  polyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  locals()["TETRA10wireActor_"+str(index)] = vtk.vtkLODActor()
+  locals()["TETRA10wireActor_"+str(index)].SetMapper(polyMapper)
+
+  locals()["TETRA10solidActor_"+str(index)] = vtk.vtkLODActor()
+  locals()["TETRA10solidActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["fillcolor"]  == "red":
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["fillcolor"]  == "green":
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["fillcolor"]  == "blue":
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["fillcolor"]  == "black":
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["fillcolor"]  == "white":
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["TETRA10solidActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+  # --- Farben Kontur
+  if style["outlinecolor"]  == "red":
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["outlinecolor"]  == "green":
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["outlinecolor"]  == "blue":
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["outlinecolor"]  == "black":
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["outlinecolor"]  == "white":
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  else:
+    locals()["TETRA10wireActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  # --- Kontur / Fuellung
+  if style["outline"] == "yes":
+    ren.AddActor(locals()["TETRA10wireActor_"+str(index)])
+  if style["filled"] == "yes":
+    ren.AddActor(locals()["TETRA10solidActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def getMeshGrid(elemsArray):
+  # ========================
+  #
+  global ren
+  global nodesArray
+  global elemsNodeNumsArray
+  global DIM
+  global ELEMS, ONLY
+  global number_of_points
+
+  Grid    = vtk.vtkUnstructuredGrid()
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(len(nodesArray))
+  if (DIM == 3):
+    for i, nodeCoord in enumerate(nodesArray):
+      Points.InsertPoint(i, nodeCoord[0], nodeCoord[1], nodeCoord[2])
+  elif (DIM == 2):
+    for i, nodeCoord in enumerate(nodesArray):
+      Points.InsertPoint(i, nodeCoord[0], nodeCoord[1], 0.0)
+  else:
+    error('Unknown DIM')
+    sys.exit()
+
+  Grid.SetPoints(Points)
+
+  # --- Elementtyp-Unterscheidung
+  if len(elemsArray[0]) == 3:
+    number_of_points = 3
+    Element = vtk.vtkTriangle()
+  elif (len(elemsArray[0]) == 4) and (DIM == 3):
+    number_of_points = 4
+    Element = vtk.vtkTetra()
+  elif (len(elemsArray[0]) == 4) and (DIM == 2):
+    number_of_points = 4
+    Element = vtk.vtkQuad()
+  elif len(elemsArray[0]) == 6:
+    number_of_points = 6
+    Element = vtk.vtkQuadraticTriangle()
+  elif (len(elemsArray[0]) == 8) and (DIM == 3):
+    number_of_points = 8
+    Element = vtk.vtkHexahedron()
+  elif (len(elemsArray[0]) == 8) and (DIM == 2):
+    number_of_points = 8
+    Element = vtk.vtkQuadraticQuad()
+  elif len(elemsArray[0]) == 10:
+    number_of_points = 10
+    Element = vtk.vtkQuadraticTetra()
+  elif len(elemsArray[0]) == 20:
+    knotennummerierung = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    number_of_points = 20
+    Element = vtk.vtkQuadraticHexahedron()
+    # --- Nur fuer 20-knotige Brickelemente andere Nummerierung als VTK
+    for i, elem in enumerate(elemsNodeNumsArray):
+      for zaehler in range(number_of_points):
+        Element.GetPointIds().SetId(knotennummerierung[zaehler], elemsNodeNumsArray[i][zaehler]-1)
+      if not ONLY or not ELEMS or (i + 1) in ELEMS:
+        Grid.InsertNextCell(Element.GetCellType(), Element.GetPointIds())
+    return Grid
+  else:
+    message('len(elemsArray[0]): '+str(len(elemsArray[0])))
+    error('Unknown element type')
+    sys.exit()
+
+  # --- Elemente zu Gesamtnetz hinzufuegen
+  for i, elem in enumerate(elemsNodeNumsArray):
+    for zaehler in range(number_of_points):
+      Element.GetPointIds().SetId(zaehler, elemsNodeNumsArray[i][zaehler]-1)
+    if ONLY and ELEMS != '':
+      if (i+1) in ELEMS:
+        Grid.InsertNextCell(Element.GetCellType(), Element.GetPointIds())
+    else:
+      Grid.InsertNextCell(Element.GetCellType(), Element.GetPointIds())
+
+  return Grid
+
+
+#--------------------------------------- + ------------------------------------
+def vtkTEXT(text, position, style, index):
+  # Text plotten:
+  # =============
+  #
+  global ren
+
+  posX = position[0]
+  posY = position[1]
+  posZ = position[2]
+
+  # --- Farben
+  if style["color"]  == "red":
+    color = (1, 0, 0)
+  elif style["color"]  == "green":
+    color = (0, 1, 0)
+  elif style["color"]  == "blue":
+    color = (0, 0, 1)
+  elif style["color"]  == "black":
+    color = (0, 0, 0)
+  elif style["color"]  == "white":
+    color = (1, 1, 1)
+  elif style["color"]  == "yellow":
+    color = (1, 1, 0)
+  elif style["color"]  == "magenta":
+    color = (1, 0, 1)
+  else:
+    color = (0.5, 0.5, 0.5)
+
+  ObjectMapper = vtk.vtkTextMapper()
+  ObjectMapper.SetInput(text)
+
+  # --- Standardeinstellungen
+  ObjectMapper.GetTextProperty().SetFontFamilyToArial()
+  ObjectMapper.GetTextProperty().SetFontSize(style["size"])
+  #ObjectMapper.GetTextProperty().BoldOn()
+  ObjectMapper.GetTextProperty().SetColor(color)
+
+  locals()["TEXTActor_"+str(index)] = vtk.vtkActor2D()
+  locals()["TEXTActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Position
+  locals()["TEXTActor_"+str(index)].GetPositionCoordinate().SetCoordinateSystemToWorld()
+  locals()["TEXTActor_"+str(index)].GetPositionCoordinate().SetValue(posX, posY, posZ)
+
+  ren.AddActor(locals()["TEXTActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkLINE(node1, node2, style, index):
+  # Element LINE plotten:
+  # =====================
+  #
+  global ren
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(2)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+  Points.InsertPoint(1,  node2[0],  node2[1],  node2[2])
+
+  Object = vtk.vtkLine()
+  Object.GetPointIds().SetNumberOfIds(2)
+  Object.GetPointIds().SetId(0, 0)
+  Object.GetPointIds().SetId(1, 1)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                            Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  locals()["LINEActor_"+str(index)] = vtk.vtkActor()
+  locals()["LINEActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["color"]  == "red":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["color"]  == "green":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["color"]  == "blue":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["color"]  == "black":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["color"]  == "white":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  elif style["color"]  == "yellow":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 0)
+  elif style["color"]  == "magenta":
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 1)
+  else:
+    locals()["LINEActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  ren.AddActor(locals()["LINEActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkVERTEX(node1, style, index):
+  # Element VERTEX plotten:
+  # =======================
+  #
+  global ren
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(1)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+
+  Object = vtk.vtkVertex()
+  Object.GetPointIds().SetNumberOfIds(1)
+  Object.GetPointIds().SetId(0, 0)
+
+  ObjectGrid = vtk.vtkUnstructuredGrid()
+  ObjectGrid.Allocate(1, 1)
+  ObjectGrid.InsertNextCell(Object.GetCellType(),
+                            Object.GetPointIds())
+  ObjectGrid.SetPoints(Points)
+
+  ObjectMapper = vtk.vtkDataSetMapper()
+  ObjectMapper.SetInputData(ObjectGrid)
+
+  locals()["VERTEXActor_"+str(index)] = vtk.vtkActor()
+  locals()["VERTEXActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["color"]  == "red":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["color"]  == "green":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["color"]  == "blue":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["color"]  == "black":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["color"]  == "white":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  elif style["color"]  == "yellow":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 0)
+  elif style["color"]  == "magenta":
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 1)
+  else:
+    locals()["VERTEXActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  ren.AddActor(locals()["VERTEXActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkDISK(node1, normal, radius, style, index):
+  # Element VERTEX plotten:
+  # =======================
+  #
+  global ren
+
+  Points = vtk.vtkPoints()
+  Points.SetNumberOfPoints(1)
+  Points.InsertPoint(0,  node1[0],  node1[1],  node1[2])
+
+  Object = vtk.vtkRegularPolygonSource()
+  Object.SetNumberOfSides(100);
+  Object.SetNormal(normal);
+  Object.SetRadius(radius);
+  Object.SetCenter(node1);
+  Object.Update();
+
+  ObjectMapper = vtk.vtkPolyDataMapper()
+  ObjectMapper.SetInputConnection(Object.GetOutputPort())
+
+  locals()["DISKActor_"+str(index)] = vtk.vtkActor()
+  locals()["DISKActor_"+str(index)].SetMapper(ObjectMapper)
+
+  # --- Farben Fuellung
+  if style["color"]  == "red":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 0)
+  elif style["color"]  == "green":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(0, 1, 0)
+  elif style["color"]  == "blue":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 1)
+  elif style["color"]  == "black":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(0, 0, 0)
+  elif style["color"]  == "white":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 1)
+  elif style["color"]  == "yellow":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(1, 1, 0)
+  elif style["color"]  == "magenta":
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(1, 0, 1)
+  else:
+    locals()["DISKActor_"+str(index)].GetProperty().SetDiffuseColor(0.5, 0.5, 0.5)
+
+  ren.AddActor(locals()["DISKActor_"+str(index)])
+
+
+#--------------------------------------- + ------------------------------------
+def vtkARROW3D(node1, node2, style, index):
+  # 3-d Pfeil plotten:
+  # ==================
+  #
+  global ren
+
+  vtkLINE(node1, node2,  style, index+1000)
+
+  dx = style["length"]
+  dy = style["width"]
+  xA = [-1, -1, -1]
+
+  xA[0] = node2[0] - node1[0]
+  xA[1] = node2[1] - node1[1]
+  xA[2] = node2[2] - node1[2]
+
+  # ---
+  point = [node1[0] + (xA[0] * dx + dy),
+           node1[1] + (xA[1] * dx),
+           node1[2] + (xA[2] * dx)]
+  vtkLINE(node2, point, style, index+1001)
+  # ---
+  point = [node1[0] + (xA[0] * dx),
+           node1[1] + (xA[1] * dx + dy),
+           node1[2] + (xA[2] * dx)]
+  vtkLINE(node2, point, style, index+1002)
+  # ---
+  point = [node1[0] + (xA[0] * dx),
+           node1[1] + (xA[1] * dx),
+           node1[2] + (xA[2] * dx + dy)]
+  vtkLINE(node2, point, style, index+1003)
+  # ---
+  point = [node1[0] + (xA[0] * dx - dy),
+           node1[1] + (xA[1] * dx),
+           node1[2] + (xA[2] * dx)]
+  vtkLINE(node2, point, style, index+1004)
+  # ---
+  point = [node1[0] + (xA[0] * dx),
+           node1[1] + (xA[1] * dx - dy),
+           node1[2] + (xA[2] * dx)]
+  vtkLINE(node2, point, style, index+1005)
+  # ---
+  point = [node1[0] + (xA[0] * dx),
+           node1[1] + (xA[1] * dx),
+           node1[2] + (xA[2] * dx - dy)]
+  vtkLINE(node2, point, style, index+1006)
+
+
+
+#------------------------------------------------------------------------------
+def processCommandline():
+  # Kommandozeilenargumente verarbeiten:
+  # ====================================
+  #
+  global DEBUG
+  global bold, reset
+
+  usage   = "usage: %prog [options] inputfile(s)"
+  version = "%prog 0.2 (H.-U. Rempler Fr 22. Okt 11:37:06 CEST 2010)"
+  description = "Visualise a PANDAS compatible FE-mesh with optional \
+highlighting of surfaces and plotting of element numbers. Please put multiple \
+option arguments in quotation marks, e.g., -s \"1 2\" -e \"1 2 3\" or add \
+option argument \"all\". Note that it\'s also possible to pass a range of \
+numbers like, e.g., -e 1-99.                                                  \
+                                                                              \
+Examples:                                                                      \
+"+bold+"visPandasMesh mesh -d 3 -s \"1 2\" -e 1-10"+reset+"                   \
+"+bold+"visPandasMesh mesh -d 3 -s \"1 2\" -n -e 1-10"+reset+"                   \
+"+bold+"visPandasMesh mesh -d 3 -s \"1 2\" -c \"0.2,0,0 1,0,0 1.4\""+reset+"                   \
+"+bold+"visPandasMesh mesh -d 2 -e all"+reset
+
+  parser  = OptionParser(usage=usage, version=version, description=description)
+
+  parser.add_option("-D", "--debug",
+                    action="store_true",
+                    dest="debug",
+                    help="make lots of noise")
+
+  parser.add_option("-n", "--nodes",
+                    action="store_true",
+                    dest="nodes",
+                    help="plot node numbers (option only valid \
+in combination with elem numbers)")
+
+  parser.add_option("-d", "--dimension",
+                    dest="dim",
+                    help="dimension of mesh [default: 3]",
+                    metavar="DIM")
+
+  parser.add_option("-e", "--elems",
+                    dest="elems",
+                    help="plot element numbers",
+                    metavar="ELEMS")
+
+  parser.add_option("-s", "--surfs",
+                    dest="surfs",
+                    help="highlight surface(s)",
+                    metavar="SURFS")
+
+  parser.add_option("-c", "--circle",
+                    dest="circle",
+                    help="draw a circle/disk: <px,py,pz> <nx,ny,nz> radius",
+                    metavar="CIRC")
+
+  parser.add_option("-o", "--only",
+                    action="store_true",
+                    dest="only",
+                    help="plot only given elements from option \"-e\"",
+                    metavar="ONLY")
+
+  parser.set_defaults(debug=False,
+                      nodes=False,
+                      dim=3,
+                      surfs="",
+                      circle="",
+                      only=False,
+                      elems="")
+
+  (options, args) = parser.parse_args()
+
+  # --- Ausgabe Debug Meldungen?
+  if options.debug:
+    DEBUG = True
+  else:
+    DEBUG = False
+
+  debug('options', options)
+  debug('args', args)
+
+  # --- Fehler, wenn nicht mind. ein Dateiname mit uebergeben wurde
+  if len(args) < 1 :
+     parser.error("incorrect number of arguments")
+  else:
+     return options, args
+
+
+#--------------------------------------- + ------------------------------------
+if __name__ == '__main__':
+  # Energie!
+  # ========
+  #
+  bold = "\033[1m"
+  reset = "\033[0;0m"
+
+  DIM      = ''
+  FILENAME = ''
+  SURFS    = ''
+  ELEMS    = ''
+  ONLY     = ''
+
+  # --- Kommandozeile verarbeiten
+  options, args = processCommandline()
+  debug('options', options)
+  debug('args', args)
+
+  DIM	 = int(options.dim)
+  SURFS	 = options.surfs
+  CIRCLE = options.circle
+  ELEMS	 = options.elems
+  ONLY	 = options.only
+  NODES	 = options.nodes
+  debug('DIM',   DIM)
+  debug('SURFS', SURFS)
+  debug('ELEMS', ELEMS)
+  debug('ONLY',  ONLY)
+
+  FILENAME = args[0]
+  debug('FILENAME', FILENAME)
+
+  nodesArray = []
+  nodesArray = readNodes(FILENAME+".nodes")
+  debug('nodesArray', nodesArray)
+
+  elemsArray         = []
+  elemsNodeNumsArray = []
+  elemsArray, elemsNodeNumsArray = readElems(FILENAME+".elems")
+  debug('elemsArray', elemsArray)
+  debug('elemsNodeNumsArray', elemsNodeNumsArray)
+
+  if DIM == 3:
+    surfsArray = []
+    surfsArray = readSurfs(FILENAME+".surfs")
+    debug('surfsArray', surfsArray)
+
+
+  # --- Infos ausgeben
+  message('Number of nodes     : ' + str(len(nodesArray)))
+  message('Number of elements  : ' + str(len(elemsArray)))
+  if DIM == 3:
+    num_surfs = []
+    for elem in surfsArray:
+      num_surfs.append(elem[-1:][0])
+    message('Number of surfaces  : ' + str(len(list(set(num_surfs)))))
+
+
+   # --- Kommandozeilenoptionen verarbeiten
+  if "-" in SURFS:
+    lower = int(split(SURFS, '-')[0])
+    upper = int(split(SURFS, '-')[1])+1
+    SURFS = range(lower,upper)
+  elif SURFS != '':
+    try:
+      SURFS = split(SURFS, ' ')
+      if SURFS[0] == 'all':
+        SURFS = sorted(set(num_surfs))
+    except:
+      pass
+
+  if "-" in ELEMS:
+    lower = int(split(ELEMS, '-')[0])
+    upper = int(split(ELEMS, '-')[1])+1
+    ELEMS = range(lower,upper)
+  elif ELEMS != '':
+    try:
+      ELEMS = split(ELEMS, ' ')
+      for i, item in enumerate(ELEMS):
+        ELEMS[i] = int(item)
+    except (ValueError, TypeError):
+      if ELEMS[0] == 'all':
+        ELEMS = range(1, len(elemsArray) + 1)
+      else:
+        raise
+
+
+  # --- Plot / Grafische Ausgabe initialisieren
+  ren = vtk.vtkRenderer()
+  renWin = vtk.vtkRenderWindow()
+  renWin.AddRenderer(ren)
+  renWin.SetSize(400, 400)
+  iren = vtk.vtkRenderWindowInteractor()
+  iren.SetRenderWindow(renWin)
+  ren.SetBackground(1., 1., 1.)
+
+
+  # --- Gesamtnetz plotten
+  MeshMapper = vtk.vtkDataSetMapper()
+  MeshObjectGrid = getMeshGrid(elemsArray)
+  MeshMapper.SetInputData(MeshObjectGrid)
+
+  MeshEdgesFilter = vtk.vtkExtractEdges()
+  MeshEdgesFilter.SetInputData(MeshObjectGrid)
+  MeshPolyMapper = vtk.vtkPolyDataMapper()
+  MeshPolyMapper.SetInputConnection(MeshEdgesFilter.GetOutputPort())
+  MeshPolyMapper.SetResolveCoincidentTopologyToPolygonOffset()
+
+  MeshWireActor = vtk.vtkLODActor()
+  MeshWireActor.SetMapper(MeshPolyMapper)
+  MeshGray = 0.6
+  MeshWireActor.GetProperty().SetDiffuseColor(MeshGray, MeshGray, MeshGray)
+
+  MeshActor = vtk.vtkActor()
+  MeshActor.SetMapper(MeshMapper)
+
+  #ren.AddActor(MeshActor)
+  ren.AddActor(MeshWireActor)
+
+  # --- Koordinatensystem
+  xmin, xmax, ymin, ymax, zmin, zmax = MeshMapper.GetBounds()
+  scale   = 0.1
+  deltaX  = (math.sqrt(xmax * xmax) + math.sqrt(xmin * xmin)) * scale
+  deltaY  = (math.sqrt(ymax * ymax) + math.sqrt(ymin * ymin)) * scale
+  deltaZ  = (math.sqrt(zmax * zmax) + math.sqrt(zmin * zmin)) * scale
+  mean    = (deltaX+deltaY+deltaZ)/3
+  txtPos  = 0.05		# prozentual
+  txtSize = 10			# absolut
+  arrowHeadWidth  = 0.05 * mean	# absolut
+  arrowHeadLength = 0.8		# prozentual
+  # ---
+  vtkARROW3D([0, 0, 0],
+             [deltaX, 0, 0],
+             {"color"  : "red",
+              "length" : arrowHeadLength,
+              "width"  : arrowHeadWidth},
+             -1)
+  vtkARROW3D([0, 0, 0],
+             [0, deltaY, 0],
+             {"color"  : "green",
+              "length" : arrowHeadLength,
+              "width"  : arrowHeadWidth},
+             -2)
+  vtkARROW3D([0, 0, 0],
+             [0, 0, deltaZ],
+             {"color"  : "blue",
+              "length" : arrowHeadLength,
+              "width"  : arrowHeadWidth},
+             -3)
+  # ---
+  vtkTEXT("X", [deltaX + txtPos * deltaX, 0, 0], {"color": "black", "size" : txtSize}, -11)
+  vtkTEXT("Y", [0, deltaY + txtPos * deltaY, 0], {"color": "black", "size" : txtSize}, -22)
+  vtkTEXT("Z", [0, 0, deltaZ + txtPos * deltaZ], {"color": "black", "size" : txtSize}, -33)
+
+
+  # --- Elementnummerierung
+  if ELEMS != '':
+    for i, elem in enumerate(elemsNodeNumsArray):
+      if (i+1) in ELEMS:
+        nodes = []
+        for j in range(number_of_points):
+          nodes.append(nodesArray[elem[j]-1])
+          if NODES:
+            vtkTEXT(str(elem[j]),
+                    nodesArray[elem[j]-1],
+                    {"color": "magenta", "size" : txtSize}, -11)
+        center = centroid(nodes)
+        vtkVERTEX(center,
+                  {"color"	 : "blue"}, i)
+        vtkTEXT(str(i+1), center, {"color": "black", "size" : txtSize}, -11)
+
+
+  # --- Oberflaechen plotten
+  if (len(SURFS) > 0) and (DIM == 3):
+    for surf in SURFS:
+      for j, elem in enumerate(surfsArray):
+        if elem[-1:][0] == int(surf):
+          if len(elem[:-1]) == 3:
+            vtkPLATE3(elem[:-1], {"filled"	: "yes",
+                                  "fillcolor"	: "red",
+                                  "outline"	: "no",
+                                  "outlinecolor"	: "black"},
+                                  j)
+
+          elif len(elem[:-1]) == 4:
+            vtkPLATE4(elem[:-1], {"filled"	: "yes",
+                                  "fillcolor"	: "red",
+                                  "outline"	: "no",
+                                  "outlinecolor"	: "black"},
+                                  j)
+
+          elif len(elem[:-1]) == 6:
+            vtkPLATE6(elem[:-1], {"filled"	: "yes",
+                                  "fillcolor"	: "red",
+                                  "outline"	: "no",
+                                  "outlinecolor"	: "black"},
+                                  j)
+
+          elif len(elem[:-1]) == 8:
+            vtkPLATE8(elem[:-1], {"filled"	: "yes",
+                                  "fillcolor"	: "red",
+                                  "outline"	: "no",
+                                  "outlinecolor"	: "black"},
+                                  j)
+          else:
+            error('Unknown surface element type')
+
+
+  # --- Scheibe
+  if (CIRCLE != ""):
+    center = split(split(CIRCLE)[0], ",")
+    for i, item in enumerate(center):
+      center[i] = float(item)
+    normal = split(split(CIRCLE)[1], ",")
+    for i, item in enumerate(normal):
+      normal[i] = float(item)
+    radius = float(split(CIRCLE)[2])
+
+    vtkDISK(center, normal, radius,
+            {"color"	 : "blue"}, 9999)
+
+
+  # --- Die Szenerie "rendern" und Interaktionsschnittstelle starten
+  ren.ResetCamera()
+  ren.ResetCameraClippingRange()
+  style = vtk.vtkInteractorStyleTrackballCamera()
+  iren.SetInteractorStyle(style)
+  iren.Initialize()
+  renWin.Render()
+  iren.Start()

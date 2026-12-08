@@ -1,0 +1,12 @@
+MATERIAL 1
+NAME	Parameter
+
+phys=Posihook matsets=1 mats=6
+
+5.5833e6	# Lame-Konstante mu
+8.375e6		# Lame-Konstante lambda 
+1.0         #Ogden-kappa. Set to 1.0 for posihook!
+0.67		# Anfangsvolumenanteil Festkoerper (n^S_0S)
+1.0e4		# Fluid-Wichte (gamma_FR)
+1.0e-4		# Darcy-Parameter (k_F)
+

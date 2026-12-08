@@ -1,0 +1,49 @@
+# Use UNIX-type standard libraries
++unixlib
+
+# Do not use a standard library
+#+nolib
+#-skipansiheaders
+
+# Include directories
+-systemdirs /usr/include
+-I.  -I/usr/local/include
++singleinclude
+
+# Compiler flags
+-Dlint
+-Dlclint
+-D__STDC__
+-DEBUG
+
+# Less warnings ...
+#+boolint		# make types bool and int equivalent
+-boolops		# allow non-booleans to be compared
+-predboolint		# allow test expressions like "if (n--)"
+-realcompare		# allow compares of real numbers with <, >
+-retvalint		# allow ignoring int return values
++charintliteral		# allow using char constants as ints
+-usevarargs		# allow the use of <varargs.h>
+-compdef		# allow output-parameters to be undefined
+-compmempass		# allow non-matching alias kind of param.
+-compdestroy		# allow possible memory leaks
+-usereleased		# allow possible use of released memory
+-nullassign		# allow the assignment of NULL pointers
+-nullpass		# allow passing of NULL arguments
+-nullderef		# allow possible NULL pointers to be deref.
+-nullstate		# allow possible NULL parameters
+-nullret		# allow possible NULL return values
+-immediatetrans		# allow &variable to be transf. as pointer
+-onlytrans		# allow pointers to be returned
+-kepttrans		# allow kept storage to be transferred
+-temptrans		# allow temp storage to be transferred
+-dependenttrans		# allow dependent storage to be transferred
+-unqualifiedtrans	# allow unqualified storage to be transferred
+-statictrans		# allow static storage to be transferred
+-mustfree		# allow pointers to be overwritten
+-globstate		# allow global variables to be changed
+-macrovarprefixexclude	# allow macro body to start with "m_"
+-branchstate		# allow diff. branches to have diff. values
+-mayaliasunique		# allow parameter aliases on unique param.
+-shadow			# allow local variables to shadow global v.
+-macroredef		# allow redefinition of macros

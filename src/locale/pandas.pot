@@ -1,0 +1,1734 @@
+# SOME DESCRIPTIVE TITLE.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 1998-12-01 18:01+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: ENCODING\n"
+
+#: macro.c:234 macro.c:250 macro.c:280 macro.c:292 macro.c:319 macro.c:331
+#: macro.c:358 macro.c:370 macro.c:397 macro.c:409 macro.c:436 macro.c:448
+msgid "INTERNAL ERROR: wrong data type"
+msgstr ""
+
+#: macro.c:533
+#, c-format
+msgid "Assignment to \"%s\" is not allowed"
+msgstr ""
+
+#: macro.c:538
+#, c-format
+msgid "Error during assignment to \"%s\""
+msgstr ""
+
+#: macro.c:540 macro.c:659
+#, c-format
+msgid "Syntax: %s %s %s"
+msgstr ""
+
+#: macro.c:579 macro.c:641
+msgid "List of parameters:"
+msgstr ""
+
+#: macro.c:618
+msgid "List of commands (shortcuts):"
+msgstr ""
+
+#: macro.c:636
+#, c-format
+msgid "Syntax: %s %s"
+msgstr ""
+
+#: macro.c:643
+msgid "List of subcommands:"
+msgstr ""
+
+#: macro.c:709
+#, c-format
+msgid "User command \"%s\" is already defined"
+msgstr ""
+
+#: macro.c:794 macro.c:824 macro.c:861
+#, c-format
+msgid "User command \"%s\" is not defined"
+msgstr ""
+
+#: macro.c:797
+#, c-format
+msgid "User command \"%s\":"
+msgstr ""
+
+#: macro.c:831
+#, c-format
+msgid "User command \"%s(%d)\": %s"
+msgstr ""
+
+#: macro.c:864
+#, c-format
+msgid "User command \"%s\" has been deleted"
+msgstr ""
+
+#: macro.c:880
+msgid "Bad call"
+msgstr ""
+
+#: macro.c:955
+#, c-format
+msgid "Command/Set%d> "
+msgstr ""
+
+#: macro.c:960
+msgid "Set parameter value"
+msgstr ""
+
+#: macro.c:965
+msgid "Show parameter value(s)"
+msgstr ""
+
+#: macro.c:970
+msgid "Show help about command(s)"
+msgstr ""
+
+#: macro.c:975
+msgid "Define/show/run/delete user-defined commands"
+msgstr ""
+
+#: macro.c:986
+msgid "PANDAS> "
+msgstr ""
+
+#: error.c:412 macro.c:1146
+#, c-format
+msgid "Error writing log file \"%s\""
+msgstr ""
+
+#: macro.c:1148
+#, c-format
+msgid "Commands are logged to file \"%s\""
+msgstr ""
+
+#: macro.c:1158
+msgid "Commands are not logged anymore"
+msgstr ""
+
+#: macro.c:1170 macro.c:1193
+#, c-format
+msgid "macro set %d not valid"
+msgstr ""
+
+#: macro.c:1211
+msgid "macro name must be given"
+msgstr ""
+
+#: macro.c:1216
+#, c-format
+msgid "Command \"%s\" or alias \"%s\" is already defined!"
+msgstr ""
+
+#: macro.c:1270
+#, c-format
+msgid "Subcommand \"%s\" is already defined"
+msgstr ""
+
+#: macro.c:1273
+#, c-format
+msgid "Subcommand \"%s %s\" identically redefined!"
+msgstr ""
+
+#: macro.c:1327
+#, c-format
+msgid "Subcommand \"%s\" is not defined"
+msgstr ""
+
+#: macro.c:1344
+#, c-format
+msgid "macro number %d is undefined"
+msgstr ""
+
+#: macro.c:1365
+msgid "Command is unknown"
+msgstr ""
+
+#: macro.c:1398
+#, c-format
+msgid "INTERNAL ERROR: Call of \"%s\""
+msgstr ""
+
+#: macro.c:1407
+#, c-format
+msgid ""
+"Bad number of parameters %d\n"
+"\tSyntax: %s %s"
+msgstr ""
+
+#: macro.c:1514
+msgid "Missing execution function"
+msgstr ""
+
+#: main.c:1967 main.c:2004
+msgid "Leave program (abort)"
+msgstr ""
+
+#: main.c:1972 main.c:2009
+msgid "Leave program (state is saved)"
+msgstr ""
+
+#: main.c:1977 main.c:2014
+msgid "Save state to file (defaults: no mesh, binary, gzip)"
+msgstr ""
+
+#: main.c:1983 main.c:2020
+msgid "Load state from file"
+msgstr ""
+
+#: main.c:1988 main.c:2025
+msgid "Show memory statistics"
+msgstr ""
+
+#: macro.c:980
+msgid "Run commands from an ASCII file"
+msgstr ""
+
+#: main.c:1993 main.c:2030
+msgid "Run commands via the shell (UNIX)"
+msgstr ""
+
+#: main.c:1998 main.c:2035
+msgid "Show an image as background logo"
+msgstr ""
+
+#: main.c:2003 main.c:2040
+msgid "Log commands to a file"
+msgstr ""
+
+#: main.c:2008 main.c:2045
+msgid "Log messages to a file"
+msgstr ""
+
+#: main.c:2013 main.c:2050
+msgid "Screen messages on/off"
+msgstr ""
+
+#: main.c:2048 main.c:2085
+msgid "Send commands to visualization system ISVAS"
+msgstr ""
+
+#: mesh.c:2895
+msgid "Run mesh generator TRIANGLE (with options and/or defaults)"
+msgstr ""
+
+#: mesh.c:2901
+msgid "Save mesh in GNUPLOT, XFIG or MTV format"
+msgstr ""
+
+#: main.c:2055 main.c:2092
+msgid "Evaluate boundary conditions (use with grid command!)"
+msgstr ""
+
+#: main.c:2087 main.c:2124
+msgid "Determine \"optimal\" start node for profile solver"
+msgstr ""
+
+#: main.c:2092 main.c:2129
+msgid "Manually start node renumbering (-> set prfnode)"
+msgstr ""
+
+#: phys.c:302
+#, c-format
+msgid "Max. number of physics definitions is %d!"
+msgstr ""
+
+#: phys.c:340
+#, c-format
+msgid "Physics %-8s: inconsistent element functions"
+msgstr ""
+
+#: phys.c:343
+#, c-format
+msgid "Physics %-8s: Using old element evaluation!!!"
+msgstr ""
+
+#: phys.c:346
+#, c-format
+msgid "Physics %-8s: Using new element evaluation"
+msgstr ""
+
+#: phys.c:497
+#, c-format
+msgid "Physics %-8s: material parameter %-5s already defined"
+msgstr ""
+
+#: phys.c:575 phys.c:622
+#, c-format
+msgid "Physics %-8s: history variable %-5s already defined"
+msgstr ""
+
+#: phys.c:578 phys.c:625
+#, c-format
+msgid "Physics %-8s: element variable %-5s already defined"
+msgstr ""
+
+#: phys.c:683 phys.c:845
+#, c-format
+msgid "Physics %-8s: element variable %-5s is undefined"
+msgstr ""
+
+#: phys.c:710
+#, c-format
+msgid "Error ind. no. %d: %s"
+msgstr ""
+
+#: phys.c:829
+#, c-format
+msgid "Physics %-8s: index of element variable %-5s: %d"
+msgstr ""
+
+#: phys.c:837
+#, c-format
+msgid "Physics %-8s: output:  element variable %-5s (%d)"
+msgstr ""
+
+#: phys.c:840
+#, c-format
+msgid "Physics %-8s: output:  history variable %-5s"
+msgstr ""
+
+#: phys.c:884 phys.c:956 phys.c:1107 phys.c:1160 phys.c:1212 phys.c:1372
+#: phys.c:1535
+msgid "element must be defined"
+msgstr ""
+
+#: phys.c:1005 phys.c:1254 phys.c:1414
+msgid "Value of 'numeps' is too small, using sqrt(MACHEPS)"
+msgstr ""
+
+#: mkgrid.c:166 mkgrid.c:186
+#, c-format
+msgid "gen  : length X: %5.2f m, elements in x direction: %2d"
+msgstr ""
+
+#: mkgrid.c:168 mkgrid.c:188
+#, c-format
+msgid "gen  : length Y: %5.2f m, elements in y direction: %2d"
+msgstr ""
+
+#: mkgrid.c:190
+#, c-format
+msgid "gen  : length Z: %5.2f m, elements in z direction: %2d"
+msgstr ""
+
+#: mkgrid.c:204
+msgid "Error in grid generation"
+msgstr ""
+
+#: mkgrid.c:232
+#, c-format
+msgid "cstr : axis: %1d, sid: %2d, d.o.f.: %1d"
+msgstr ""
+
+#: mkgrid.c:243
+msgid "Error fixing side d.o.f."
+msgstr ""
+
+#: mkgrid.c:275
+#, c-format
+msgid "load : axis: %1d, side: %2d, d.o.f.: %1d"
+msgstr ""
+
+#: mkgrid.c:277
+#, c-format
+msgid "load : load: %7.2f N/m^2"
+msgstr ""
+
+#: mkgrid.c:288
+msgid "Error applying side load"
+msgstr ""
+
+#: mkgrid.c:328
+#, c-format
+msgid "force: position: (%.2g,%.2g), d.o.f.: %1d"
+msgstr ""
+
+#: mkgrid.c:329
+#, c-format
+msgid "force: force: %7.2f N/m"
+msgstr ""
+
+#: mkgrid.c:331
+#, c-format
+msgid "force: position: (%.2g,%.2g,%.2g), d.o.f.: %1d"
+msgstr ""
+
+#: mkgrid.c:333
+#, c-format
+msgid "force: force: %7.2f N"
+msgstr ""
+
+#: mkgrid.c:344
+#, c-format
+msgid "force: node: %d"
+msgstr ""
+
+#: mkgrid.c:355
+msgid "No node at given position"
+msgstr ""
+
+#: mkgrid.c:394
+msgid "Error applying surface load"
+msgstr ""
+
+#: mkgrid.c:431
+msgid "Error fixing/freeing surface d.o.f."
+msgstr ""
+
+#: mkgrid.c:448
+msgid "Enter PANDAS/GRID grid generator or run grid commands"
+msgstr ""
+
+#: mkgrid.c:458
+msgid "Duplicate of grid command inside PANDAS/GRID"
+msgstr ""
+
+#: mkgrid.c:463
+msgid "Leave PANDAS/GRID grid generator"
+msgstr ""
+
+#: mkgrid.c:468
+msgid "Generate simple quad mesh (2D/3D)"
+msgstr ""
+
+#: mkgrid.c:473
+msgid "Constrain d.o.f. at mesh side (X=1,...)"
+msgstr ""
+
+#: mkgrid.c:478
+msgid "Apply line load at mesh side (X=1,...)"
+msgstr ""
+
+#: mkgrid.c:487
+msgid "Apply point force at mesh node"
+msgstr ""
+
+#: mkgrid.c:494
+msgid "Apply surface load at part of surface"
+msgstr ""
+
+#: mkgrid.c:499
+msgid "Constrain/free a d.o.f. at part of surface"
+msgstr ""
+
+#: matlinpl.c:2086
+msgid "MATLINPL: noise parameter"
+msgstr ""
+
+#: matlinpl.c:2092
+msgid ""
+"MATLINPL: Gaussian bell: imperfection factor\n"
+"\t\t     formula: 1 + bellf*EXP(-bells*(x-bellx)^2+(y-belly)^2)"
+msgstr ""
+
+#: matlinpl.c:2098
+msgid "MATLINPL: Gaussian bell: descent rate (positive!)"
+msgstr ""
+
+#: matlinpl.c:2101
+msgid "MATLINPL: Gaussian bell: x coordinate of maximum"
+msgstr ""
+
+#: matlinpl.c:2104
+msgid "MATLINPL: Gaussian bell: y coordinate of maximum"
+msgstr ""
+
+#: matlinpl.c:2110
+msgid "MATLINPL: imperfection factor"
+msgstr ""
+
+#: matlinpl.c:2116
+msgid "MATLINPL: imperfection of this element"
+msgstr ""
+
+#: matlinpl.c:2122
+msgid "MATLINPL: imperfection of all elements of this node"
+msgstr ""
+
+#: matlinpl.c:2128
+msgid "MATLINPL: use the continuum tangent"
+msgstr ""
+
+#: matlinpl.c:2133
+msgid "MATLINPL: warn if volumetric stretch too large"
+msgstr ""
+
+#: visual.c:293
+msgid "FEM mesh must exist"
+msgstr ""
+
+#: visual.c:361
+msgid "Bad command call"
+msgstr ""
+
+#: visual.c:393
+msgid "Define zoom area first"
+msgstr ""
+
+#: visual.c:396
+#, c-format
+msgid "Bad parameter \"%s\""
+msgstr ""
+
+#: visual.c:451 visual.c:462
+msgid "Error in coordinates"
+msgstr ""
+
+#: visual.c:456
+#, c-format
+msgid "Zoom area: lu=(%g,%g), ro=(%g,%g)"
+msgstr ""
+
+#: visual.c:525
+msgid "Error starting PANDAS/VIS"
+msgstr ""
+
+#: visual.c:556
+#, c-format
+msgid ">>> PANDAS/VIS started in background (%s) <<<"
+msgstr ""
+
+#: visual.c:563
+#, c-format
+msgid ">>> PANDAS/VIS started in foreground (%s: %s) <<<"
+msgstr ""
+
+#: visual.c:566
+#, c-format
+msgid ">>> PANDAS/VIS started in foreground (%s) <<<"
+msgstr ""
+
+#: visual.c:598
+msgid "PANDAS/VIS already running"
+msgstr ""
+
+#: visual.c:619
+msgid "Unknown renderer"
+msgstr ""
+
+#: visual.c:631
+msgid "PostScript: file name is missing"
+msgstr ""
+
+#: visual.c:636
+msgid "XFig: file name is missing"
+msgstr ""
+
+#: visual.c:728
+msgid "Error starting PANDAS/VIS thread"
+msgstr ""
+
+#: visual.c:776 visual.c:813 visual.c:843 visual.c:878 visual.c:905
+#: visual.c:943 visual.c:967 visual.c:1005 visual.c:1052 visual.c:1076
+#: visual.c:1125 visual.c:1152 visual.c:1195 visual.c:1269 visual.c:1293
+#: visual.c:1317 visual.c:1350 visual.c:1437 visual.c:1473
+msgid "PANDAS/VIS not running"
+msgstr ""
+
+#: visual.c:791
+msgid ">>> PANDAS/VIS closed <<<"
+msgstr ""
+
+#: visual.c:855 visual.c:980 visual.c:1015 visual.c:1030 visual.c:1086
+#: visual.c:1101 visual.c:1167 visual.c:1213 visual.c:1245 visual.c:1501
+msgid "Error in parameters"
+msgstr ""
+
+#: visual.c:1360
+#, c-format
+msgid "Material %d has color (%5.1f,%5.1f,%5.1f)"
+msgstr ""
+
+#: visual.c:1575
+msgid "Enter PANDAS/VIS visualization or run vis commands"
+msgstr ""
+
+#: visual.c:1585
+msgid "Duplicate of vis command inside PANDAS/VIS"
+msgstr ""
+
+#: visual.c:1590
+msgid "Leave PANDAS/VIS visualization"
+msgstr ""
+
+#: visual.c:1596
+msgid "Zoom on/off or set zoom rectangle"
+msgstr ""
+
+#: visual.c:1602
+msgid "Open PANDAS/VIS visualization (renderer)"
+msgstr ""
+
+#: visual.c:1607
+msgid "Close PANDAS/VIS visualization (renderer)"
+msgstr ""
+
+#: visual.c:1612
+msgid "Clear drawing area"
+msgstr ""
+
+#: visual.c:1617
+msgid "Resize drawing area [mm]"
+msgstr ""
+
+#: visual.c:1622
+msgid "Redraw drawing area (commands since last clear)"
+msgstr ""
+
+#: visual.c:1627
+msgid "Display FEM mesh as lines (default: black)"
+msgstr ""
+
+#: visual.c:1632 visual.c:1637
+msgid "Show node numbers"
+msgstr ""
+
+#: visual.c:1644 visual.c:1649
+msgid "Show node by number or position"
+msgstr ""
+
+#: visual.c:1655
+msgid "Show element numbers"
+msgstr ""
+
+#: visual.c:1661 visual.c:1666
+msgid "Show element by number or position"
+msgstr ""
+
+#: visual.c:1674
+msgid "Display scalar field at integration points"
+msgstr ""
+
+#: visual.c:1679
+msgid "Display vector field at integration points"
+msgstr ""
+
+#: visual.c:1684
+msgid "Display vector field on regular grid"
+msgstr ""
+
+#: visual.c:1689
+msgid "Display isolines (numerical integration)"
+msgstr ""
+
+#: visual.c:1699
+msgid "Display streamlines (numerical integration)"
+msgstr ""
+
+#: visual.c:1704
+msgid "Show cut along line (x1,y1)-(x2,y2) using GNUPLOT"
+msgstr ""
+
+#: visual.c:1694
+msgid "Display isolines (subdivision)"
+msgstr ""
+
+#: visual.c:1709
+msgid "Display material by material set number"
+msgstr ""
+
+#: visual.c:1714
+msgid "Display boundary edge by number (default: red)"
+msgstr ""
+
+#: visual.c:1719
+msgid "Display all boundary edges (with legend)"
+msgstr ""
+
+#: visual.c:1728
+msgid "Display boundary surface by number (default: red)"
+msgstr ""
+
+#: visual.c:1733
+msgid "Display all boundary surfaces (with legend)"
+msgstr ""
+
+#: vi_low.c:262
+msgid "Renderer not defined"
+msgstr ""
+
+#: vi_low.c:267
+msgid "Renderer already opened"
+msgstr ""
+
+#: vi_low.c:290
+msgid "Renderer could not be opened"
+msgstr ""
+
+#: vi_low.c:401 vi_low.c:915
+msgid "Unknown color model"
+msgstr ""
+
+#: vi_low.c:951
+msgid "Unknown direction"
+msgstr ""
+
+#: vi_low.c:1027
+msgid "Resize is not possible!"
+msgstr ""
+
+#: vi_low.c:1421
+msgid "VisRedraw is not available (check compiler switch VI_REDRAW)"
+msgstr ""
+
+#: vi_fig.c:363 vi_fig.c:404 vi_fig.c:465 vi_low.c:1516 vi_ogl.c:729
+#: vi_psc.c:480 vi_psc.c:527 vi_psc.c:573 vi_x11.c:783 vi_x11.c:833
+#: vi_x11.c:887
+msgid "Unknown primitve"
+msgstr ""
+
+#: vi_fig.c:251
+msgid "XFig: Clipping not implemented"
+msgstr ""
+
+#: vi_fig.c:340 vi_fig.c:379 vi_fig.c:442
+msgid "XFig: VP_Points not implemented"
+msgstr ""
+
+#: vi_fig.c:559 vi_ogl.c:853 vi_psc.c:623 vi_x11.c:947
+msgid "Orientation not implemented (only left justified!)"
+msgstr ""
+
+#: vi_fig.c:575 vi_ogl.c:580 vi_ogl.c:872 vi_psc.c:365 vi_psc.c:639
+#: vi_x11.c:637 vi_x11.c:967
+msgid "Unknown coordinate system"
+msgstr ""
+
+#: vi_ogl.c:858 vi_x11.c:953
+msgid "Text rotation not implemented"
+msgstr ""
+
+#: vi_psc.c:469 vi_psc.c:502 vi_psc.c:554
+msgid "PostScript: VP_Points not implemented"
+msgstr ""
+
+#: vi_x11.c:190 vi_x11.c:750
+msgid "DirectColor is not supported"
+msgstr ""
+
+#: vi_x11.c:286
+msgid "No suitable X11 visual found"
+msgstr ""
+
+#: vi_col.c:122 vi_col.c:140
+msgid "Invalid mid point, set scamid=0"
+msgstr ""
+
+#: vi_col.c:128 vi_col.c:146
+msgid "Invalid slope, set scaslp=1"
+msgstr ""
+
+#: vi_col.c:189
+#, c-format
+msgid "Logarithmic scaling: set minimum to %12.5E"
+msgstr ""
+
+#: vi_col.c:196
+#, c-format
+msgid "Maximum < minimum: set [%12.5E,%12.5E]"
+msgstr ""
+
+#: vi_col.c:203
+#, c-format
+msgid "Invalid interval: set [%12.5E,%12.5E]"
+msgstr ""
+
+#: vi_col.c:238 vi_col.c:274
+#, c-format
+msgid "Invalid scalar map: %d"
+msgstr ""
+
+#: vi_col.c:330
+#, c-format
+msgid "Invalid color map: %d"
+msgstr ""
+
+#: vi_col.c:645
+#, c-format
+msgid "Invalid color index: %d"
+msgstr ""
+
+#: vi_sym.c:109
+msgid "Unknown vector style"
+msgstr ""
+
+#: vi_fem.c:431
+#, c-format
+msgid "Node %d is not at the surface"
+msgstr ""
+
+#: vi_fem.c:559
+#, c-format
+msgid "Found element has number %d"
+msgstr ""
+
+#: vi_fem.c:589 vi_iso2.c:1193
+#, c-format
+msgid "Element type %s not supported"
+msgstr ""
+
+#: vi_fem.c:1712
+#, c-format
+msgid "Node %d not found!"
+msgstr ""
+
+#: vi_fem.c:1749
+msgid "Node not found!"
+msgstr ""
+
+#: vi_fem.c:1787
+#, c-format
+msgid "Element %d not found!"
+msgstr ""
+
+#: vi_fem.c:1808
+msgid "Element not found!"
+msgstr ""
+
+#: vi_fem.c:1859 vi_fem.c:1953 vi_fem.c:2173 vi_fem.c:2181 vi_fem.c:2223
+#: vi_fem.c:2233
+#, c-format
+msgid "VAR %s in physics %s (el. %d) unknown"
+msgstr ""
+
+#: vi_fem.c:2205 vi_fem.c:2386
+#, c-format
+msgid "Maximum length: %g"
+msgstr ""
+
+#: vi_fem.c:2320 vi_fem.c:2336
+#, c-format
+msgid "Error during interpolation of %s"
+msgstr ""
+
+#: vi_fem.c:2326 vi_fem.c:2343 vi_iso1.c:4212 vi_iso1.c:4215
+#, c-format
+msgid "VAR/DOF %s unknown"
+msgstr ""
+
+#: vi_cut.c:768
+#, c-format
+msgid "Output to PostScript file %s"
+msgstr ""
+
+#: vi_iso1.c:677
+msgid "Point is not at boundary"
+msgstr ""
+
+#: vi_iso1.c:805
+msgid "THIS SHOULD NOT HAPPEN!"
+msgstr ""
+
+#: vi_iso1.c:967 vi_iso1.c:4117 vi_iso2.c:281
+#, c-format
+msgid "Ansatz with %s nodes not supported"
+msgstr ""
+
+#: vi_iso1.c:1062 vi_iso2.c:376
+msgid "Inner extrema in quads not implemented"
+msgstr ""
+
+#: vi_iso1.c:1508
+#, c-format
+msgid "Function is identically 0 (element %d)"
+msgstr ""
+
+#: vi_iso1.c:1521
+#, c-format
+msgid "Right hand side is identically 0 (element %d)"
+msgstr ""
+
+#: vi_iso1.c:1850
+#, c-format
+msgid "Odd number of boundary points: element %d, c=%g"
+msgstr ""
+
+#: vi_iso1.c:1857
+#, c-format
+msgid "Inner isoline: element %d, c=%g"
+msgstr ""
+
+#: vi_iso1.c:1898
+#, c-format
+msgid ""
+" End point is inexact:\n"
+"\t\t\telement %d, c=%g\n"
+"\t\t\tstart=(%6f,%6f), end=(%6f,%6f)"
+msgstr ""
+
+#: vi_iso1.c:1917
+msgid "No isoline found"
+msgstr ""
+
+#: vi_iso1.c:3483
+msgid "Only triangles are supported"
+msgstr ""
+
+#: vi_iso1.c:3842
+#, c-format
+msgid "Internal error: element %d, c=%g"
+msgstr ""
+
+#: vi_iso1.c:3951
+msgid "isomode=1 with iso1 not allowed"
+msgstr ""
+
+#: main.c:2096 main.c:2133
+msgid "start node for profile optimization"
+msgstr ""
+
+#: main.c:2018 main.c:2055
+msgid "Save problem in PANDAS format"
+msgstr ""
+
+#: main.c:2023 main.c:2060
+msgid "Load problem/files in PANDAS format"
+msgstr ""
+
+#: main.c:2028 main.c:2065
+msgid "Initialize solver, set end time"
+msgstr ""
+
+#: main.c:2033 main.c:2070
+msgid "Compute one or more time steps"
+msgstr ""
+
+#: main.c:2038 main.c:2075
+msgid "Compute time steps until end time is reached"
+msgstr ""
+
+#: main.c:2043 main.c:2080
+msgid "Interrupt a running computation (step/go)"
+msgstr ""
+
+#: main.c:2062 main.c:2099
+msgid "Enter PANDAS/DAE or run dae commands"
+msgstr ""
+
+#: main.c:2067 main.c:2104
+msgid "Enter PANDAS/LINEAR or run linear commands"
+msgstr ""
+
+#: main.c:2072 main.c:2109
+msgid "Enter PANDAS/NEWTON or run newton commands"
+msgstr ""
+
+#: main.c:2076 main.c:2113
+msgid "file name of ISVAS visualization system"
+msgstr ""
+
+#: main.c:2080 main.c:2117
+msgid "debugging level (0: off, >0: LIB debug, <0: APP debug)"
+msgstr ""
+
+#: main.c:2107 main.c:2144
+msgid "Duplicate of dae command inside PANDAS/DAE"
+msgstr ""
+
+#: main.c:2112 main.c:2149
+msgid "Leave PANDAS/DAE"
+msgstr ""
+
+#: main.c:2117 main.c:2154
+msgid ""
+"Select time integration method\n"
+"\t\t   (1=Euler  ,  2=Trapez,  3=Midpnt,\n"
+"\t\t   \t\t4=TrapEu,  5=MidpEu,\n"
+"\t\t    6=Cash32 ,  7=Cash32S, 8=Cash43,\n"
+"\t\t    9=HW1    , 10=HW2,\n"
+"\t\t   11=RODAS1 , 12=RODAS2, 13=RODAS3, 14=DAE34)"
+msgstr ""
+
+#: main.c:2126 main.c:2163
+msgid "Stepsize for output (0=all steps)"
+msgstr ""
+
+#: main.c:2130 main.c:2167
+msgid "Relative tolerance for DAE solver"
+msgstr ""
+
+#: main.c:2134 main.c:2171
+msgid "Absolute tolerance for DAE solver"
+msgstr ""
+
+#: main.c:2138 main.c:2175
+msgid "\"small\" value in weighted norms"
+msgstr ""
+
+#: main.c:2142 main.c:2179
+msgid "Error estimation by Richardson extrapolation H,H/2"
+msgstr ""
+
+#: main.c:2147 main.c:2184
+msgid "Use Gustafsson predictive controller for new step size"
+msgstr ""
+
+#: main.c:2152 main.c:2189
+msgid "Stepsize control on/off"
+msgstr ""
+
+#: main.c:2156 main.c:2193
+msgid "Use solution of lower order p^"
+msgstr ""
+
+#: main.c:2160 main.c:2197
+msgid "Always accept steps with H=HMIN"
+msgstr ""
+
+#: main.c:2164 main.c:2201
+msgid "Stepsize at start of integration"
+msgstr ""
+
+#: main.c:2168 main.c:2205
+msgid "Stepsize for next time step"
+msgstr ""
+
+#: main.c:2172 main.c:2209
+msgid "Minimum stepsize allowed"
+msgstr ""
+
+#: main.c:2176 main.c:2213
+msgid "Maximum stepsize allowed"
+msgstr ""
+
+#: main.c:2180 main.c:2217
+msgid "Threshold for stepsize growth"
+msgstr ""
+
+#: main.c:2184 main.c:2221
+msgid "Maximum stepsize growth factor >1"
+msgstr ""
+
+#: main.c:2188 main.c:2225
+msgid "Minimum stepsize shrink factor <1"
+msgstr ""
+
+#: main.c:2192 main.c:2229
+msgid "Safety factor <1 for error estimation"
+msgstr ""
+
+#: main.c:2196 main.c:2233
+msgid "Number of steps w/o growth after rejected step"
+msgstr ""
+
+#: main.c:2200 main.c:2237
+msgid "\"Stepsize control\" via number of Newton steps"
+msgstr ""
+
+#: main.c:2204 main.c:2241
+msgid "Mimimum number of Newton steps, increase H"
+msgstr ""
+
+#: main.c:2208 main.c:2245
+msgid "Maximum number of Newton steps, decrease H"
+msgstr ""
+
+#: main.c:2214 main.c:2251
+msgid "Last stepsize change factor (growth/shrink)"
+msgstr ""
+
+#: main.c:2218 main.c:2255
+msgid "Current stepsize"
+msgstr ""
+
+#: main.c:2222 main.c:2259
+msgid "Starting time"
+msgstr ""
+
+#: main.c:2226 main.c:2263
+msgid "Current time"
+msgstr ""
+
+#: main.c:2230 main.c:2267
+msgid "Final time"
+msgstr ""
+
+#: main.c:2234 main.c:2271
+msgid "Time at which next output is scheduled"
+msgstr ""
+
+#: main.c:2244 main.c:2281
+msgid "Duplicate of newton command inside PANDAS/NEWTON"
+msgstr ""
+
+#: main.c:2249 main.c:2286
+msgid "Leave PANDAS/NEWTON"
+msgstr ""
+
+#: daelocal.c:674 main.c:2253 main.c:2290
+msgid "Relative tolerance for Newton (residual)"
+msgstr ""
+
+#: daelocal.c:670 main.c:2257 main.c:2294
+msgid "Absolute tolerance for Newton (residual)"
+msgstr ""
+
+#: daelocal.c:678 main.c:2261 main.c:2298
+msgid "Tolerance factor for Newton (should be <1)"
+msgstr ""
+
+#: main.c:2265 main.c:2302
+msgid "Contraction threshold for new Jacobian (->simpn)"
+msgstr ""
+
+#: main.c:2270 main.c:2307
+msgid "Always compute at least one Newton step"
+msgstr ""
+
+#: daelocal.c:687 main.c:2274 main.c:2311
+msgid "Use simplified Newton"
+msgstr ""
+
+#: daelocal.c:691 main.c:2278 main.c:2315
+msgid "Maximum number of Newton iterations"
+msgstr ""
+
+#: main.c:2288 main.c:2325
+msgid "Duplicate of linear command inside PANDAS/LINEAR"
+msgstr ""
+
+#: main.c:2293 main.c:2330
+msgid "Leave PANDAS/LINEAR"
+msgstr ""
+
+#: main.c:2298 main.c:2335
+msgid ""
+"Select the matrix type / linear solver\n"
+"\t\t   (1=Dense, 2=Banded, 3=Meschach, 4=Sparse13,\n"
+"\t\t    5=Profile, 6=SuperLU, 7=CSR (iter.), 8=LNK (iter.))"
+msgstr ""
+
+#: main.c:2304 main.c:2341
+msgid "Estimate condition number (only Dense + Banded)"
+msgstr ""
+
+#: daelocal.c:666 main.c:2308 main.c:2345
+msgid "Use diagonal scaling to reduce condition number"
+msgstr ""
+
+#: main.c:2314 main.c:2351
+msgid "Relative tolerance for iterative solver"
+msgstr ""
+
+#: main.c:2318 main.c:2355
+msgid "Absolute tolerance for iterative solver"
+msgstr ""
+
+#: main.c:2322 main.c:2359
+msgid "Maximum number of solver iterations"
+msgstr ""
+
+#: main.c:2327 main.c:2364
+msgid ""
+"Select preconditioner (iterative solver)\n"
+"\t\t   (1=ILUT, 2=ILUTP, 3=ILUD, 4=ILUDP,\n"
+"\t\t    5=ILUK0, ..., 25=ILUK20)"
+msgstr ""
+
+#: main.c:2334 main.c:2371
+msgid ""
+"Select iterative solver\n"
+"\t\t   (1=CG, 2=CGNR, 3=BCG, 4=DBCG, 5=BCGSTAB,\n"
+"\t\t    6=TFQMR, 7=FOM, 8=GMRES, 9=DQGMRES)"
+msgstr ""
+
+#: main.c:2340 main.c:2377
+msgid "Dimension of Krylov subspace (only GMRES + FOM)"
+msgstr ""
+
+#: main.c:2344 main.c:2381
+msgid "Automatic preconditioner selection (ILUK0-20)"
+msgstr ""
+
+#: main.c:2348 main.c:2385
+msgid "Mimimum number of iterations (->preauto)"
+msgstr ""
+
+#: main.c:2352 main.c:2389
+msgid "Maximum number of iterations (->preauto)"
+msgstr ""
+
+#: daelocal.c:662
+msgid "Estimate condition number"
+msgstr ""
+
+#: daelocal.c:682
+msgid "Contraction threshold for new Jacobian (->lsimpn)"
+msgstr ""
+
+#: fem.c:449
+msgid "Update current configuration during iteration"
+msgstr ""
+
+#: fem.c:454
+msgid ""
+"Set force path and parameters, s=f(t) with:\n"
+"\t\t   0: user-defined\n"
+"\t\t   1: jump at t=t0 from s0 to s1\n"
+"\t\t   2: f(t) = s0 + a*(t-t0)^b\n"
+"\t\t   3: f(t) = s0 + a*exp(b*(t-t0))\n"
+"\t\t   4: f(t) = s0 + a*sin(b*(t-t0))\n"
+"\t\t   5: C0-funct. (ramp) from (t0,s0) to (t1,s1)\n"
+"\t\t   6: C1-function\t   from (t0,s0) to (t1,s1)\n"
+"\t\t   7: C2-function\t   from (t0,s0) to (t1,s1)\n"
+"\t\t   Paths 5-7: s=s0 for t<t0 and s=s1 for t>t1"
+msgstr ""
+
+#: fem.c:468
+msgid "Output of eigenvalues of element matrices"
+msgstr ""
+
+#: mesh.c:689
+msgid "Wrong number or error in parameters"
+msgstr ""
+
+#: mesh.c:2776
+msgid "Enter PANDAS/MESH mesh generator or run mesh commands"
+msgstr ""
+
+#: mesh.c:2786
+msgid "Duplicate of mesh command inside PANDAS/MESH"
+msgstr ""
+
+#: mesh.c:2791
+msgid "Leave PANDAS/MESH mesh generator"
+msgstr ""
+
+#: mesh.c:2794
+msgid "Absolute tolerance for h-adaptivity in space"
+msgstr ""
+
+#: mesh.c:2797
+msgid "Relative tolerance for h-adaptivity in space"
+msgstr ""
+
+#: mesh.c:2800
+msgid "Coarsening threshold <1"
+msgstr ""
+
+#: mesh.c:2803
+msgid "Minimum element size (area relative to domain)"
+msgstr ""
+
+#: mesh.c:2809
+#, c-format
+msgid "Weight of error indicator for variable %d"
+msgstr ""
+
+#: mesh.c:2814
+#, c-format
+msgid "Absolute tolerance for error indicator %d"
+msgstr ""
+
+#: mesh.c:2820
+msgid "Weight of error indicator for T^S_E"
+msgstr ""
+
+#: mesh.c:2823
+msgid "Weight of error indicator for Eps_Sp"
+msgstr ""
+
+#: mesh.c:2826
+msgid "Weight of error indicator for w_F"
+msgstr ""
+
+#: mesh.c:2829
+msgid ""
+"Select error indicator\n"
+"\t\t   (1=ZZ, 2=TPM, 3=General)"
+msgstr ""
+
+#: mesh.c:2833
+msgid ""
+"Select refinement strategy\n"
+"\t\t   (1=ZZ, 2=OB, 3=LB/GLP)"
+msgstr ""
+
+#: mesh.c:2837
+msgid "Refinement limit (remeshing)"
+msgstr ""
+
+#: mesh.c:2840
+msgid "Coarsening limit (remeshing)"
+msgstr ""
+
+#: mesh.c:2843
+msgid "Relaxation factor (?)(remeshing)"
+msgstr ""
+
+#: mesh.c:2846
+msgid "Maximum element size (area relative to domain)"
+msgstr ""
+
+#: mesh.c:2852
+msgid "Remeshing (density) or refinement (bisection)"
+msgstr ""
+
+#: mesh.c:2857
+msgid "Test adaptivity: invoke error estimator"
+msgstr ""
+
+#: mesh.c:2862
+msgid "Test adaptivity: mark elements for refinement"
+msgstr ""
+
+#: mesh.c:2868
+msgid "Test adaptivity: mark elements for unrefinement"
+msgstr ""
+
+#: mesh.c:2874
+msgid "Test adaptivity: invoke refinement/coarsening"
+msgstr ""
+
+#: mesh.c:2880
+msgid "Global refinement by triangle bisection"
+msgstr ""
+
+#: mesh.c:2885
+msgid "Test adaptivity: invoke remeshing"
+msgstr ""
+
+#: mesh.c:2889
+msgid "Options for remeshing: -d1, -d0 or -r (default: -d1)"
+msgstr ""
+
+#: mesh.c:2906
+msgid "Load triangle mesh"
+msgstr ""
+
+#: phys.c:212
+msgid "Compute tangent (Jacobian) numerically"
+msgstr ""
+
+#: phys.c:216
+msgid "Relative stepsize in numerical differentiation"
+msgstr ""
+
+#: visual.c:1739
+msgid "Userdefined minimum (--> scause)"
+msgstr ""
+
+#: visual.c:1743
+msgid "Userdefined maximum (--> scause)"
+msgstr ""
+
+#: visual.c:1747
+msgid "Use userdefined extrema (--> scamin, scamax)"
+msgstr ""
+
+#: visual.c:1752
+msgid ""
+"Selection of value mapping\n"
+"\t\t   (1=linear, 2=logarithmic, 3=arc tangent)"
+msgstr ""
+
+#: visual.c:1757
+msgid "At scamap=3: center arc tangent (from [0,1])"
+msgstr ""
+
+#: visual.c:1761
+msgid "At scamap=3: gradient arc tangent (>0)"
+msgstr ""
+
+#: visual.c:1765
+msgid ""
+"Selection of color mapping\n"
+"\t\t   (1=Physik1 (bl-rt), 2=Physik2 (rt-bl),\n"
+"\t\t    3=Hueramp, 4=Hotiron, 5=sw-ws, 6=ws-sw)"
+msgstr ""
+
+#: visual.c:1771
+msgid "Number of color/grey steps resp. number of isolines"
+msgstr ""
+
+#: visual.c:1777
+msgid "3D-rotation (angle of x-axis in degree)"
+msgstr ""
+
+#: visual.c:1781
+msgid "3D-rotation (angle of y-axis in degree)"
+msgstr ""
+
+#: visual.c:1785
+msgid "3D-rotation (angle of z-axis in degree)"
+msgstr ""
+
+#: visual.c:1789
+msgid "3D-scale (all directions)"
+msgstr ""
+
+#: visual.c:1793
+msgid "3D-displacement (x-direction)"
+msgstr ""
+
+#: visual.c:1797
+msgid "3D-displacement (y-direction)"
+msgstr ""
+
+#: visual.c:1801
+msgid "3D-displacement (z-direction)"
+msgstr ""
+
+#: visual.c:1805
+msgid "3D->2D: TRUE=orthographic, FALSE=perspective"
+msgstr ""
+
+#: visual.c:1809
+msgid "3D-perspective: angle of vision in y-direction"
+msgstr ""
+
+#: visual.c:1813
+msgid "3D-perspective: near level in z-direction (>0)"
+msgstr ""
+
+#: visual.c:1817
+msgid "3D-perspective: far level in z-direction (>znear)"
+msgstr ""
+
+#: visual.c:1821
+msgid "Show coordinate system (3D)?"
+msgstr ""
+
+#: visual.c:1825
+msgid "3D-line-mode (1=HiddenLine, 2=All, 3=DepthCueing)"
+msgstr ""
+
+#: visual.c:1831
+msgid "Scaling of deformed picture"
+msgstr ""
+
+#: visual.c:1835
+msgid "Width of the whole drawing area in mm"
+msgstr ""
+
+#: visual.c:1839
+msgid "Height of the whole drawing area in mm"
+msgstr ""
+
+#: visual.c:1843
+msgid "Distance of picture from left edge in mm"
+msgstr ""
+
+#: visual.c:1847
+msgid "Distance of picture from right edge in mm"
+msgstr ""
+
+#: visual.c:1851
+msgid "Distance of picture from top edge in mm"
+msgstr ""
+
+#: visual.c:1855
+msgid "Distance of picture from bottom edge in mm"
+msgstr ""
+
+#: visual.c:1859
+msgid "Distance of bottom edge from sheet edge in mm"
+msgstr ""
+
+#: visual.c:1863
+msgid "Show frame around picture?"
+msgstr ""
+
+#: visual.c:1867
+msgid "Show legend (color table)?"
+msgstr ""
+
+#: visual.c:1871
+msgid "Show logo/name of institute?"
+msgstr ""
+
+#: visual.c:1875
+msgid "Show title in header?"
+msgstr ""
+
+#: visual.c:1879
+msgid "Number format in the legend (printf-formats)"
+msgstr ""
+
+#: visual.c:1885
+msgid "File name for gnuplot data"
+msgstr ""
+
+#: visual.c:1889
+msgid "File name for gnuplot orders"
+msgstr ""
+
+#: visual.c:1893
+msgid "File name for output in postscript format"
+msgstr ""
+
+#: visual.c:1897
+msgid "output in postscript?"
+msgstr ""
+
+#: visual.c:1905
+msgid "Number of points per element"
+msgstr ""
+
+#: visual.c:1909
+msgid "Isoline mode (1=single line, 2=lines, 3=areas)"
+msgstr ""
+
+#: visual.c:1913
+msgid "Isovalue (isomode=1)"
+msgstr ""
+
+#: visual.c:1917
+msgid "Isolevel for (iso2) (-> 4^n triangles per element)"
+msgstr ""
+
+#: visual.c:1921
+msgid "Tolerance at edge point search (iso1)"
+msgstr ""
+
+#: visual.c:1925
+msgid "Step tolerance at calculation of isolines (iso1)"
+msgstr ""
+
+#: visual.c:1929
+msgid "Resolution in mm at calculation of isolines (iso1)"
+msgstr ""
+
+#: visual.c:1901
+msgid "standardize output?"
+msgstr ""
+
+#: error.c:238
+msgid "More? (ENTER or SPACE) "
+msgstr ""
+
+#: error.c:359
+msgid "Unknown user interface, terminating."
+msgstr ""
+
+#: error.c:414
+#, c-format
+msgid "Message logging to file \"%s\" activated"
+msgstr ""
+
+#: error.c:424
+msgid "Message logging disabled"
+msgstr ""
+
+#: error.c:452
+msgid "Screen messages activated"
+msgstr ""
+
+#: error.c:460
+msgid "Screen messages disabled"
+msgstr ""
+
+#: error.c:660
+msgid "ErrorInput called in Tcl/Tk mode, terminating."
+msgstr ""
+
+#: error.c:739
+#, c-format
+msgid ""
+"Bad output to status window at x=%d,y=%d:\n"
+"\t\t\t%s"
+msgstr ""
+
+#: main.c:2427 main.c:2464
+msgid "Usage"
+msgstr ""
+
+#: main.c:2466 main.c:2496
+msgid "Graphical user interface not available\n"
+msgstr ""
+
+#: main.c:2492 main.c:2522
+#, c-format
+msgid "Unknown user interface %s\n"
+msgstr ""
+
+#: main.c:2504 main.c:2534
+#, c-format
+msgid "%s: extra arguments ignored after '%s'\n"
+msgstr ""
+
+#: main.c:2526 main.c:2556
+msgid "!!! INTERNAL ERROR, RETURN FROM MAINLOOP !!!"
+msgstr ""
+
+#: main.c:2567 main.c:2599
+#, c-format
+msgid "Main problem files are \"%s\" and \"%s.xxxxx\""
+msgstr ""
+
+#: main.c:2593 main.c:2625
+#, c-format
+msgid "Existing file \"%s\" renamed to \"%s\""
+msgstr ""
+
+#: main.c:2596 main.c:2628
+#, c-format
+msgid "Error in 'rename': %s"
+msgstr ""
+
+#: main.c:2601 main.c:2633
+#, c-format
+msgid "Error writing to %s: %s"
+msgstr ""
+
+#: main.c:2849 main.c:2861 main.c:2881 main.c:2893
+msgid "Internal Error"
+msgstr ""
+
+#: getopt.c:616
+#, c-format
+msgid "%s: option `%s' is ambiguous\n"
+msgstr ""
+
+#: getopt.c:640
+#, c-format
+msgid "%s: option `--%s' doesn't allow an argument\n"
+msgstr ""
+
+#: getopt.c:645
+#, c-format
+msgid "%s: option `%c%s' doesn't allow an argument\n"
+msgstr ""
+
+#: getopt.c:662
+#, c-format
+msgid "%s: option `%s' requires an argument\n"
+msgstr ""
+
+#: getopt.c:691
+#, c-format
+msgid "%s: unrecognized option `--%s'\n"
+msgstr ""
+
+#: getopt.c:695
+#, c-format
+msgid "%s: unrecognized option `%c%s'\n"
+msgstr ""
+
+#: getopt.c:721
+#, c-format
+msgid "%s: illegal option -- %c\n"
+msgstr ""
+
+#: getopt.c:724
+#, c-format
+msgid "%s: invalid option -- %c\n"
+msgstr ""
+
+#: getopt.c:760
+#, c-format
+msgid "%s: option requires an argument -- %c\n"
+msgstr ""
+
+#: main.c:457
+msgid "Problem  :"
+msgstr ""
+
+#: main.c:458
+msgid "Physics 1:"
+msgstr ""
+
+#: main.c:459
+msgid "Shape   1:"
+msgstr ""
+
+#: main.c:460
+msgid "Nodes    :"
+msgstr ""
+
+#: main.c:461
+msgid "Elements :"
+msgstr ""
+
+#: main.c:463
+msgid "Edges    :"
+msgstr ""
+
+#: main.c:465
+msgid "Surfaces :"
+msgstr ""
+
+#: main.c:467
+msgid "D.O.F.'s :"
+msgstr ""
+
+#: main.c:468
+msgid "CPU time :"
+msgstr ""
+
+#: main.c:471
+msgid "Time method:"
+msgstr ""
+
+#: main.c:472
+msgid "Lin. solver:"
+msgstr ""
+
+#: main.c:473
+msgid "Time step  :"
+msgstr ""
+
+#: main.c:474
+msgid "Stage in RK:"
+msgstr ""
+
+#: main.c:475
+msgid "Newton step:"
+msgstr ""
+
+#: main.c:476
+msgid "# JAC evals:"
+msgstr ""
+
+#: main.c:477
+msgid "# FCN evals:"
+msgstr ""
+
+#: main.c:478
+msgid "Load factor:"
+msgstr ""
+
+#: main.c:481
+msgid "Time     t   :"
+msgstr ""
+
+#: main.c:482
+msgid "Final t. tend:"
+msgstr ""
+
+#: main.c:483
+msgid "Stepsize hmin:"
+msgstr ""
+
+#: main.c:484
+msgid "Stepsize h   :"
+msgstr ""
+
+#: main.c:485
+msgid "Stepsize hmax:"
+msgstr ""
+
+#: main.c:486
+msgid "Quot. err/tol:"
+msgstr ""
+
+#: main.c:487
+msgid "Converg. rate:"
+msgstr ""
+
+#: main.c:488
+msgid "Residual |r| :"
+msgstr ""

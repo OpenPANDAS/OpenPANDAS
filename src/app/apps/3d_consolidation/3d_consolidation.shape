@@ -1,0 +1,9 @@
+SHAPE	1
+NAME 	"cube"
+DIM	3
+type=BRICK20 geom=brick20 dofs=4 order1=5 order2=3 orderb=3
+dof=u_x	basis=brick20 test=brick20
+dof=u_y	basis=brick20 test=brick20
+dof=u_z	basis=brick20 test=brick20
+dof=p	basis=brick8  test=brick8 
+

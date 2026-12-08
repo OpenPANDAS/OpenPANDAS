@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Loop through each directory in the current directory
+for dir in */; do
+  # Check if it's a directory
+  if [ -d "$dir" ]; then
+    echo "Entering directory: $dir"
+    
+    # Navigate to the directory
+    cd "$dir" || continue
+    
+    # Run the script
+    nohup ./pandas.bin --ui=plain < cmd >/dev/null 2>&1 &
+    sleep 1
+    
+    # Navigate back to the parent directory
+    cd - || exit
+  fi
+done

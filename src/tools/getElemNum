@@ -1,0 +1,47 @@
+#!/bin/sh
+# --- getElemNum --------------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# Elementnummer aus PANDAS Netzdateien anhand Knotennummern finden
+#
+# getElemNum <Elementdatei>
+#
+# ------------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 21.10.10
+#
+
+
+MINUS="--------------------------------------------------------------------------------"
+B="[1m"
+UB="[0m"
+elemOffset=3
+
+
+if [ $# -lt 2 ]; then
+  echo
+  echo "================================================================================"
+  echo "[1mPlease enter elems file and at least one nodenumber, e.g. getElemNum <file> 123 [0m"
+  echo
+else
+  typeset -i i=$#		# Anzahl Paramter
+  grepCMD="grep -n ${2} ${1}"
+  while [ $i -gt 2 ]; do
+    nodeNum=${!i}
+    grepCMD="${grepCMD} | grep $nodeNum"
+    i=i-1
+  done
+  
+  echo
+  echo "Befehl: ${grepCMD}"
+  echo $MINUS
+  eval $grepCMD | while read a; do
+    elemNum=$(echo " scale=2;${a%:*}-${elemOffset}" |bc)
+    echo "Elem: ${B}$elemNum${UB} [#:${a%:*}] (${a#*:})"
+  done
+  echo
+  
+fi

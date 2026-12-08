@@ -1,0 +1,13 @@
+SHAPE	1
+NAME	poqiphas
+DIM	2
+
+type=PLATE8 geom=plate8 dofs=6 order1=7 order2=1 orderb=5
+dof=u_S_x	  basis=plate8 test=plate8
+dof=u_S_y	  basis=plate8 test=plate8
+dof=v_L_x  basis=plate8 test=plate8
+dof=v_L_y  basis=plate8 test=plate8
+dof=p	  basis=plate4 test=plate4
+dof=Op	  basis=plate4 test=plate4
+
+

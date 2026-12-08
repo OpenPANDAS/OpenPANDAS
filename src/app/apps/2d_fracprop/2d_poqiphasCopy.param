@@ -1,0 +1,36 @@
+MATERIAL 3
+NAME	 2d_frack
+
+phys=poqiphas matsets=2
+
+matset=1
+
+mu 	     		= 8.077e7		# mN/mm^2      : Lame Konstante Festkoerper
+mu_L 	     	= 1.002e-6		# mNs/mm^2     : Dynamische Viskositaet Fluessigkeit
+lambda 	 		= 1.2115e8		# mN/mm^2      : Lame Konstante Festkoerper
+nS_0S     		= 0.8        	# -            : Anfanfsvolumenanteil Festkoerper
+rho_LR_0    	= 1.0e-6		# kg/mm^3      : Effektive Dichte Fluessigkeit
+k_L      		= 1.0e-5		# mm/s	       : Durchlaessigkeit
+Phase_G    		= 2.7e3			# kg/(s^2)	   : Risswiderstand
+Phase_M 		= 3		 	 	# kg/(mm*s)	   : Mobilitaetsparameter (Riss)
+Phase_eta 		= 0.001 	 	    # -			   : Residuale Steifigkeit (Riss)
+Phase_eps 		= 5			# mm		   : Verschmierte Rissoeffnung
+H_0 			= 0				# mN/mm^2	   : Initiales pseudoelastisches Potential
+Grav			= 10e3			# mm/s^2       : Gravitation
+
+
+matset=2
+
+mu 	     		= 8.077e7		# mN/mm^2      : Lame Konstante Festkoerper
+mu_L 	     	= 1.002e-6		# mNs/mm^2     : Dynamische Viskositaet Fluessigkeit
+lambda 	 		= 1.2115e8		# mN/mm^2      : Lame Konstante Festkoerper
+nS_0S     		= 0.8        	# -            : Anfanfsvolumenanteil Festkoerper
+rho_LR_0    	= 1.0e-6		# kg/mm^3      : Effektive Dichte Fluessigkeit
+k_L      		= 1.0e-5		# mm/s	       : Durchlaessigkeit
+Phase_G    		= 2.7e3			# kg/(s^2)	   : Risswiderstand
+Phase_M 		= 3		 	 	# kg/(mm*s)	   : Mobilitaetsparameter (Riss)
+Phase_eta 		= 0.001 	 	    # -			   : Residuale Steifigkeit (Riss)
+Phase_eps 		= 5			# mm		   : Verschmierte Rissoeffnung
+H_0 			= 2.6973e5	    # mN/mm^2	   : Initiales pseudoelastisches Potential
+Grav			= 10e3			# mm/s^2       : Gravitation
+

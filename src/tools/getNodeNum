@@ -1,0 +1,269 @@
+#!/usr/bin/python
+# --- getNodeNum --------------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# Ermitteln der umliegenden Knoten eines gegebenen Punkts (optional Suchradius).
+# ./getNodeNum <FILENAME> <X> <Y> (<Z>) (r=<RADIUS>)
+#
+# -----------------------------------------------------------------------------
+# Kommandozeilenparameter:
+# ========================
+# FILENAME
+#   Dateiname der einzulesenden Knoten-Datei
+# COORD: X Y (Z)
+#   Punktkoordinaten
+#
+# -----------------------------------------------------------------------------
+# Optionen:
+# =========
+# RADIUS
+#   Suchradius
+#
+# -----------------------------------------------------------------------------
+# Beispiele:
+# ==========
+#./getNodeNum mesh.nodes +3.7e-2 0
+# Kein Suchradius: Ausgabe der naechstgelegenen vier Knoten
+#
+#./getNodeNum mesh.nodes +3.7e-2 0 r=1e-2
+# Ausgabe aller Knoten die innerhalb des Suchradius' um den geg. Punkt liegen
+#
+# -----------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 25.08.08
+#
+
+
+import os
+import sys
+import getopt
+import re
+import math
+import operator
+from string import *
+
+
+# --- globale Variable um Debugmeldungen auszugeben
+DEBUG = 0					# True = 1, False = 0
+
+
+#--------------------------------------- + ------------------------------------
+# Parameter/Optionen anzeigen: 
+# ============================
+#
+def info():
+  bold = "\033[1m"
+  reset = "\033[0;0m"
+  print ""
+  print "  getNodeNum (H.-U. Rempler Do 27. Nov 10:52:10 CET 2008)"
+  print ""
+  print bold+"Beschreibung:"+reset
+  print "  Ermitteln der umliegenden Knoten eines gegebenen Punkts (optional"
+  print "  Suchradius)"
+  print ""
+  print bold+"Kommandozeile:"+reset
+  print "  getNodeNum <FILENAME> <X> <Y> [<Z>] [r=<RADIUS>]"
+  print ""
+  print bold+"Beispiele:"+reset
+  print "  getNodeNum mesh.nodes +3.7e-2 0        - naeheste"+bold+" vier "+reset+"Knoten um Punkt"
+  print "  getNodeNum mesh.nodes +3.7e-2 0 r=1e-2 - "+bold+"alle "+reset+"Knoten in Radius um Punkt"
+  print ""
+
+
+def message(text):
+  #------------------------------------- + ------------------------------------
+  # Standard-Meldung ausgeben:
+  # ==========================
+  #
+  text = strip(text,'\n')
+  text = '|  MESSAGE: ' + text + '\n'
+  if len(text) < 78: length = len(text)
+  else: length = 78
+  print '\n+' + '=' * length + '+\n' + text
+
+
+def error(text):
+  #------------------------------------- + ------------------------------------
+  # Fehlermeldung ausgeben:
+  # =======================
+  #
+  text = strip(text,'\n')
+  text = '|  ERROR: ' + text + '\n'
+  if len(text) < 78: length = len(text)
+  else: length = 78
+  print '\n+' + '!' * length + '+\n' + text
+
+
+def debug(name, text):
+  #------------------------------------- + ------------------------------------
+  # Debugmeldung ausgeben:
+  # =======================
+  #
+  global DEBUG
+  
+  if DEBUG: 
+    print '-' * 36, 'DEBUG:', '-' * 36
+    print name,'\t:',text
+
+#--------------------------------------- + ------------------------------------
+# tecplot-Daten auslesen:
+# =======================
+# (benoetigt import string)
+#
+def readData(filename, x_coord, y_coord, z_coord, radius):
+  #------------------------------------- + ------------------------------------
+  # Datei oeffnen:
+  # ==============
+  #
+  if not os.path.exists(filename):	# existiert Datei nicht
+    temp =  'No such file...\n'
+    print '=' * len(temp)
+    print temp
+    sys.exit()
+  else:
+    file = open(filename, 'r')		# Datei oeffnen - readonly
+
+
+  #------------------------------------- + ------------------------------------
+  # Header auslesen:
+  # ================
+  #
+  global number_of_nodes
+  global info_name
+  global info_dim
+  global MAX_RADIUS
+  strings    = ''
+  variable   = ''
+  info       = []
+  lines      = ''
+  line_array = []
+  
+  for i in range(3):
+    line = file.readline()
+    lines = lines + line
+  
+  line_array = split(lines, '\n')
+  number_of_nodes = int(split(line_array[0], '\t')[1])
+  info_name       =     split(line_array[1], '\t')[1]
+  info_dim        = int(split(line_array[2], '\t')[1])
+  debug('number_of_nodes', number_of_nodes)
+  debug('info_name', info_name)
+  debug('info_dim', info_dim)
+
+  #------------------------------------- + ------------------------------------
+  # Daten auslesen:
+  # ===============
+  # 
+  daten_liste = []
+  zaehler     = 1
+  line_liste  = []
+  
+  while zaehler <= number_of_nodes:
+    line = file.readline()
+    line_liste = split(line)
+    if info_dim == 2:
+      node_x, node_y = float(line_liste[0]), float(line_liste[1])
+      debug('zaehler', zaehler)
+      debug('line_liste', line_liste)
+      debug('node_x', node_x)
+      debug('node_y', node_y)
+      distance = math.sqrt(((node_x-x_coord)**2)+((node_y-y_coord)**2))
+    elif info_dim == 3:
+      node_x, node_y, node_z = float(line_liste[0]), float(line_liste[1]), float(line_liste[2])
+      distance = math.sqrt(((node_x-x_coord)**2)+((node_y-y_coord)**2)+((node_z-z_coord)**2))
+    else:
+      error_msg = 'Dimension error: ' + info_dim
+      error(error_msg)
+      sys.exit()
+    if radius > distance:
+      debug('zaehler', zaehler)
+      debug('line_liste', line_liste)
+      debug('node_x', node_x)
+      debug('node_y', node_y)
+      daten_liste.append([zaehler, line_liste, distance])
+    zaehler +=1
+  file.close()
+  # Knoten nach Abstand sortieren - ohne Radiusangabe max. 4 Werte zurueck
+  daten_liste.sort(key=operator.itemgetter(2))
+  if radius == MAX_RADIUS:
+    return daten_liste[:4]
+  else:
+    return daten_liste
+
+
+#--------------------------------------- + ------------------------------------
+# Kommandozeilenargumente verarbeiten:
+# ====================================
+#
+FILENAME   = ''
+fileArray  = []
+MAX_RADIUS = 1e+16
+
+options, arguments = getopt.getopt(sys.argv[1:], '')
+if arguments == []:
+  info()
+  sys.exit()
+else:
+  FILENAME = str(arguments[0])
+  try:
+    X_COORD = float(arguments[1])
+    Y_COORD = float(arguments[2])
+    try:
+      Z_COORD = float(arguments[3])
+    except:
+      Z_COORD = 0.
+    try:
+      RADIUS = float(split(arguments[-1], '=')[1])
+    except:
+      RADIUS = MAX_RADIUS
+  except:
+    message('Please enter filename, coordinates and radius')
+    sys.exit()
+
+
+#--------------------------------------- + ------------------------------------
+# Energie!
+# ========
+#
+dataDictionary = readData(FILENAME, X_COORD, Y_COORD, Z_COORD, RADIUS)
+print
+print '+' + '=' * 71 + '+'
+if len(dataDictionary) == 0:
+  print '| No nodes within the given radius', '%8e' % RADIUS, 'around\t\t\t|'
+  if info_dim ==2:
+    print '| point (%12e,' % X_COORD, '%12e)' % Y_COORD, 'found...\t\t\t\t|'
+  elif info_dim == 3:
+    print '| point (%12e,' % X_COORD, '%12e,' % Y_COORD, '%12e)' % Z_COORD, 'found...\t\t|'
+  else:
+    print '\nWTF?\n'
+  print '+' + '=' * 71 + '+'
+  print
+  sys.exit()
+print '|%20s\t:' % 'Number of nodes', '%20i' % number_of_nodes + '\t\t\t\t|'
+print '|%20s\t:' % 'Name', '%20s' % info_name + '\t\t\t\t|'
+print '|%20s\t:' % 'Dim', '%20i' % info_dim + '\t\t\t\t|'
+print '|%20s\t:' % 'Radius', '%20e' % RADIUS + '\t\t\t\t|'
+if info_dim == 2:
+  print '|%20s\t:' % 'Coordinates', '(%13e,' % X_COORD, '%13e)' % Y_COORD + '\t\t|'
+elif info_dim == 3:
+  print '|%20s\t:' % 'Coordinates', '(%13e,' % X_COORD, '%13e,' % Y_COORD, '%13e)' % Z_COORD + ' |'
+else:
+  print '\nWTF?\n'
+print '+' + '=' * 71 + '+'
+print '|' + ' ' * 71 + '|'
+for i in dataDictionary:
+  if info_dim == 2:
+    print '|%20s\t:' % 'Node number (x, y)', '%13i ' % int(i[0]), '(%13e,' % float(i[1][0]),'%13e)' % float(i[1][1])+'\t|'
+    print '|  ' + '-' * 22 + '\t\t\t\t\t\t|'
+  elif info_dim == 3:
+    print '|%21s\t:' % 'Node number (x,y,z)', '%13i ' % int(i[0]), '(%13e,' % float(i[1][0]),'%13e' % float(i[1][1])+',\t|'
+    print '|  ' + '-' * 22 + '\t\t%15e)\t\t|' % Z_COORD
+  else:
+    print '\nWTF?\n'
+  print '|%20s\t:' % 'Distance', '%13e' % float(i[2]) + '\t\t\t\t\t|'
+  print '|' + ' ' * 71 + '|'
+print '+' + '-' * 71 + '+'
+print

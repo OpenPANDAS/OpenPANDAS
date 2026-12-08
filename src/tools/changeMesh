@@ -1,0 +1,57 @@
+#!/bin/sh
+# --- changeMesh --------------------------------------------------------------
+#
+# -----------------------------------------------------------------------------
+# Beschreibung:
+# =============
+# Links zu PANDAS Netzdateien erstellen - autom. Unterscheidung der Dimension
+#
+# changeMesh <Netzname>
+#
+# ------------------------------------------------------------------------------
+# Sanfte Gruesse ;)
+# Hans-Uwe Rempler
+# 01.12.08
+#
+
+
+if [ $# -eq 0 ]; then
+  echo
+  echo "================================================================================"
+  echo "[1mPlease enter elems/nodes files, e.g. changeMesh 2d_liner_1x1:[0m"
+  echo "-> ln -s ./mesh/2d_liner_1x1.elems mesh.elems"
+  echo "-> ln -s ./mesh/2d_liner_1x1.nodes mesh.nodes"
+  echo
+else
+  echo
+  dim=${1:0:1}
+  if [ $dim = 2 ]; then
+    echo "--- 2-d ------------------------------------------------------------------------"
+    echo "-> ln -sf ./mesh/${1}.elems mesh.elems"
+             ln -sf ./mesh/${1}.elems mesh.elems
+    echo "-> ln -sf ./mesh/${1}.nodes mesh.nodes"
+             ln -sf ./mesh/${1}.nodes mesh.nodes
+    if [ -a "./mesh/${1}.elmat" ]; then
+      echo "-> ln -sf ./mesh/${1}.elmat mesh.elmat"
+               ln -sf ./mesh/${1}.elmat mesh.elmat
+    fi
+  elif [ $dim = 3 ]; then
+    echo "--- 3-d ------------------------------------------------------------------------"
+    echo "-> ln -sf ./mesh/${1}.elems mesh.elems"
+             ln -sf ./mesh/${1}.elems mesh.elems
+    echo "-> ln -sf ./mesh/${1}.nodes mesh.nodes"
+             ln -sf ./mesh/${1}.nodes mesh.nodes
+    echo "-> ln -sf ./mesh/${1}.surfs mesh.surfs"
+             ln -sf ./mesh/${1}.surfs mesh.surfs
+    if [ -a "./mesh/${1}.elmat" ]; then
+      echo "-> ln -sf ./mesh/${1}.elmat mesh.elmat"
+               ln -sf ./mesh/${1}.elmat mesh.elmat
+    fi
+  else
+    echo "================================================================================"
+    echo "Unknown dimension..."
+    echo "please precede mesh files with number of dimension, e.g. 2d_mesh"
+  fi
+  echo
+  
+fi
