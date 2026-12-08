@@ -29,8 +29,7 @@ OpenPANDAS/
     ├── phy2/
     ├── phy3/
     └── tools/
- ``
-
+``
 As is shown in the directory structure, the code is organised in a modular way, separating the solver functionalities in lib, the (porous-media) physics implementations in phy2 and phy3 (2D and 3D, respectively), and the specific applications in app/apps/.
 
 The general philosophy is to provide a modular and extendable tool as the basis for theoretical porous-media models. This is additionally reflected in the independent implementation of weak formulations and material operators, such as strain computations and many others.
